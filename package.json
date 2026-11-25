@@ -35,7 +35,7 @@
     "prepack": "nuxt-module-build build",
     "dev": "nuxt dev playground",
     "dev:build": "nuxt build playground",
-    "dev:prepare": "zx ./scripts/prepare-all.ts",
+    "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare && nuxt prepare playground && nuxt prepare test/fixture",
     "docs:dev": "pnpm --filter docs run dev",
     "docs:build": "pnpm --filter docs run build",
     "docs:preview": "pnpm --filter docs run preview",
@@ -69,7 +69,6 @@
     "playwright-core": "^1.65.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0",
-    "vue": "^3.5.45",
-    "zx": "^8.8.5"
+    "vue": "^3.5.45"
   }
 }
