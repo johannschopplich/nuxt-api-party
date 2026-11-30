@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "singleQuote": true,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    // Oxfmt moves the VitePress `// [!code ++]` markers off the lines they highlight
+    "/docs/advanced/migration.md",
+    "/docs/guides/migrating-from-nuxt-open-fetch.md"
+  ]
+}
