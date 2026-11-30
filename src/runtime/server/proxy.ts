@@ -55,9 +55,7 @@ export default defineEventHandler(async (event) => {
   const path = getRawPath(event)
   const { endpoints } = useRuntimeConfig().apiParty
   // An ID like `constructor` would otherwise find a member of the object prototype.
-  const endpoint = Object.hasOwn(endpoints, endpointId)
-    ? endpoints[endpointId]
-    : undefined
+  const endpoint = Object.hasOwn(endpoints, endpointId) ? endpoints[endpointId] : undefined
 
   if (!endpoint) {
     throw createError({
@@ -74,16 +72,14 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  if (!isPathBelowBase(path))
-    throw pathOutsideBaseError()
+  if (!isPathBelowBase(path)) throw pathOutsideBaseError()
 
   const url = withQuery(joinURL(endpoint.url, path), {
     ...endpoint.query,
     ...getQuery(event.node.req.url!),
   })
   const routePath = resolveRoutePath(url, endpoint.url)
-  if (routePath === undefined)
-    throw pathOutsideBaseError()
+  if (routePath === undefined) throw pathOutsideBaseError()
 
   // A request hook that rewrites the URL is not checked again.
   if (!isAllowedRoute(endpoint.allowedRoutes, routePath, event.method)) {
@@ -95,25 +91,29 @@ export default defineEventHandler(async (event) => {
 
   // RFC 9110 makes every header the `Connection` header names hop-by-hop as well.
   const connectionHeaderNames = new Set(
-    getRequestHeader(event, 'connection')?.split(',').map(name => name.trim().toLowerCase()),
+    getRequestHeader(event, 'connection')
+      ?.split(',')
+      .map((name) => name.trim().toLowerCase()),
   )
 
   const headers: Record<string, string> = {}
   for (const [name, value] of Object.entries(getRequestHeaders(event))) {
-    if (value != null && !connectionHeaderNames.has(name.toLowerCase()) && isForwardableRequestHeader(name, endpoint.forwardCredentials))
+    if (
+      value != null &&
+      !connectionHeaderNames.has(name.toLowerCase()) &&
+      isForwardableRequestHeader(name, endpoint.forwardCredentials)
+    )
       headers[name] = value
   }
 
   const clientAddress = getRequestIP(event, { xForwardedFor: true })
-  if (clientAddress)
-    headers['x-forwarded-for'] = clientAddress
+  if (clientAddress) headers['x-forwarded-for'] = clientAddress
 
   Object.assign(headers, getEndpointHeaders(endpoint))
 
   // A request from inside the app has no socket, and its response stream is handed back unread.
   const abortController = new AbortController()
-  if (event.node.res.socket)
-    event.node.res.once('close', () => abortController.abort())
+  if (event.node.res.socket) event.node.res.once('close', () => abortController.abort())
 
   let response
   try {
@@ -129,22 +129,18 @@ export default defineEventHandler(async (event) => {
         await nitro.hooks.callHook('api-party:request', ctx, event, endpointId)
 
         // `$fetch` arms a `timeout` only for a request without a signal.
-        if (!ctx.options.timeout)
-          ctx.options.signal ??= abortController.signal
+        if (!ctx.options.timeout) ctx.options.signal ??= abortController.signal
       },
       async onResponse(ctx) {
         await nitro.hooks.callHook('api-party:response', ctx, event, endpointId)
       },
     })
-  }
-  catch (error) {
+  } catch (error) {
     // The client is gone, so nobody is left to answer.
-    if (abortController.signal.aborted)
-      return null
+    if (abortController.signal.aborted) return null
 
     // A hook may answer with a status of its own, such as 401.
-    if (isError(error))
-      throw error
+    if (isError(error)) throw error
 
     console.error('[nuxt-api-party]', error)
     throw createError({
@@ -154,26 +150,20 @@ export default defineEventHandler(async (event) => {
   }
 
   // A response hook may have answered the request already.
-  if (event.handled)
-    return
+  if (event.handled) return
 
   setResponseStatus(event, response.status, response.statusText)
 
   for (const [name, value] of response.headers) {
-    if (!WITHHELD_RESPONSE_HEADERS.has(name))
-      setResponseHeader(event, name, value)
+    if (!WITHHELD_RESPONSE_HEADERS.has(name)) setResponseHeader(event, name, value)
   }
 
   const cookies = response.headers.getSetCookie()
-  if (endpoint.forwardCredentials && cookies.length)
-    setResponseHeader(event, 'set-cookie', cookies)
+  if (endpoint.forwardCredentials && cookies.length) setResponseHeader(event, 'set-cookie', cookies)
 
-  if (!response._data)
-    return send(event)
+  if (!response._data) return send(event)
 
-  return event.node.res.socket
-    ? endOnAbort(response._data, abortController.signal)
-    : response._data
+  return event.node.res.socket ? endOnAbort(response._data, abortController.signal) : response._data
 })
 
 function pathOutsideBaseError() {
@@ -192,14 +182,16 @@ function getRawPath(event: H3Event) {
   const pathname = event.node.req.url!.split('?', 1)[0]!
   const endpointIdIndex = event.context.matchedRoute!.path.split('/').indexOf(':endpointId')
 
-  return pathname.split('/').slice(endpointIdIndex + 1).join('/')
+  return pathname
+    .split('/')
+    .slice(endpointIdIndex + 1)
+    .join('/')
 }
 
 function isForwardableRequestHeader(name: string, forwardCredentials?: boolean) {
   const header = name.toLowerCase()
 
-  if (CREDENTIAL_HEADERS.has(header))
-    return Boolean(forwardCredentials)
+  if (CREDENTIAL_HEADERS.has(header)) return Boolean(forwardCredentials)
 
   return !WITHHELD_REQUEST_HEADERS.has(header)
 }

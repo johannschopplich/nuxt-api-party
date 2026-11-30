@@ -2,7 +2,12 @@
 
 import type { NuxtError } from 'nuxt/app'
 import type { components as PetStoreComponents } from '#nuxt-api-party/petStore'
-import type { $jsonPlaceholder, $petStore, useJsonPlaceholderData, usePetStoreData } from '../playground/.nuxt/module/nuxt-api-party'
+import type {
+  $jsonPlaceholder,
+  $petStore,
+  useJsonPlaceholderData,
+  usePetStoreData,
+} from '../playground/.nuxt/module/nuxt-api-party'
 import { describe, expectTypeOf, it } from 'vitest'
 import { computed, ref } from 'vue'
 
@@ -93,7 +98,7 @@ describe('usePetStoreData', () => {
   it('types data as the return value of transform', () => {
     const { data } = usePetStore('/pet/{petId}', {
       path: { petId: 1 },
-      transform: pet => pet.name,
+      transform: (pet) => pet.name,
     })
 
     expectTypeOf(data.value).toEqualTypeOf<string | undefined>()
@@ -111,7 +116,9 @@ describe('usePetStoreData', () => {
   it('types error as a NuxtError carrying the error response body', () => {
     const { error } = usePetStore('/user', { method: 'POST', body: {} })
 
-    expectTypeOf(error.value).toEqualTypeOf<NuxtError<PetStoreComponents['schemas']['User']> | undefined>()
+    expectTypeOf(error.value).toEqualTypeOf<
+      NuxtError<PetStoreComponents['schemas']['User']> | undefined
+    >()
   })
 
   it('rejects payloadCache', () => {

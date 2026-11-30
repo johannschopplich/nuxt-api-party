@@ -21,16 +21,16 @@ Both parameters are required, and both are checked against the schema. A path th
 
 Each property is read off the operation in your schema:
 
-| Property    | Description                                                              | Example                                            |
-| ----------- | ------------------------------------------------------------------------ | -------------------------------------------------- |
-| `path`      | Path parameters                                                          | `{ petId: number }`                                |
-| `query`     | Query parameters                                                         | `{ status?: 'available' \| 'pending' \| 'sold' }`  |
-| `request`   | Request body, for whichever media type the operation declares            | `{ name: string, photoUrls: string[] }`            |
-| `response`  | Body of the successful response, for whichever 2xx status it declares    | `{ id?: number, name: string }`                    |
-| `responses` | Every status code the operation declares, mapped to the body it returns  | `{ 200: Pet, 400: undefined, 404: undefined }`     |
-| `fullPath`  | Complete path string                                                     | `'/pet/{petId}'`                                   |
-| `method`    | HTTP method                                                              | `'get'`                                            |
-| `operation` | Full OpenAPI operation                                                   | Complete operation object                          |
+| Property    | Description                                                             | Example                                           |
+| ----------- | ----------------------------------------------------------------------- | ------------------------------------------------- |
+| `path`      | Path parameters                                                         | `{ petId: number }`                               |
+| `query`     | Query parameters                                                        | `{ status?: 'available' \| 'pending' \| 'sold' }` |
+| `request`   | Request body, for whichever media type the operation declares           | `{ name: string, photoUrls: string[] }`           |
+| `response`  | Body of the successful response, for whichever 2xx status it declares   | `{ id?: number, name: string }`                   |
+| `responses` | Every status code the operation declares, mapped to the body it returns | `{ 200: Pet, 400: undefined, 404: undefined }`    |
+| `fullPath`  | Complete path string                                                    | `'/pet/{petId}'`                                  |
+| `method`    | HTTP method                                                             | `'get'`                                           |
+| `operation` | Full OpenAPI operation                                                  | Complete operation object                         |
 
 Where an operation declares nothing at all for a property, the type says so rather than inventing an empty object: `path` and `query` are `never`, `request` is `undefined`, and `response` is `undefined` for an operation whose success carries no body.
 

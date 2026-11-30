@@ -19,11 +19,13 @@ describe('assertValidOptions', () => {
     ['cookies', 'forwardCredentials'],
     ['openAPITS', 'apiful'],
   ])('rejects the removed endpoint option %s, naming %s as its replacement', (key, replacement) => {
-    const message = readErrorMessage(() => assertValidOptions({
-      endpoints: {
-        testApi: { url: '/api', [key]: true },
-      },
-    }))
+    const message = readErrorMessage(() =>
+      assertValidOptions({
+        endpoints: {
+          testApi: { url: '/api', [key]: true },
+        },
+      }),
+    )
 
     expect(message).toContain(`\`testApi\``)
     expect(message).toContain(`\`${key}\``)
@@ -37,27 +39,30 @@ describe('assertValidOptions', () => {
   })
 
   it('rejects client together with forwardCredentials', () => {
-    expect(() => assertValidOptions({
-      endpoints: {
-        testApi: { url: '/api', client: true, forwardCredentials: true },
-      },
-    })).toThrow('`forwardCredentials`')
+    expect(() =>
+      assertValidOptions({
+        endpoints: {
+          testApi: { url: '/api', client: true, forwardCredentials: true },
+        },
+      }),
+    ).toThrow('`forwardCredentials`')
   })
 
   it('rejects client together with allowedRoutes', () => {
-    expect(() => assertValidOptions({
-      endpoints: {
-        testApi: { url: '/api', client: true, allowedRoutes: [] },
-      },
-    })).toThrow('`allowedRoutes`')
+    expect(() =>
+      assertValidOptions({
+        endpoints: {
+          testApi: { url: '/api', client: true, allowedRoutes: [] },
+        },
+      }),
+    ).toThrow('`allowedRoutes`')
   })
 })
 
 function readErrorMessage(callback: () => void) {
   try {
     callback()
-  }
-  catch (error) {
+  } catch (error) {
     return (error as Error).message
   }
   throw new Error('Expected the callback to throw')

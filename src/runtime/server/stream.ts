@@ -11,18 +11,13 @@ export function endOnAbort(stream: ReadableStream<Uint8Array>, signal: AbortSign
     async pull(controller) {
       try {
         const { done, value } = await reader.read()
-        if (done)
-          controller.close()
-        else
-          controller.enqueue(value)
-      }
-      catch (error) {
-        if (signal.aborted)
-          controller.close()
-        else
-          controller.error(error)
+        if (done) controller.close()
+        else controller.enqueue(value)
+      } catch (error) {
+        if (signal.aborted) controller.close()
+        else controller.error(error)
       }
     },
-    cancel: reason => reader.cancel(reason),
+    cancel: (reason) => reader.cancel(reason),
   })
 }

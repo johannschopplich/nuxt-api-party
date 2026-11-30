@@ -1,9 +1,11 @@
 // TODO: Drop the removed-option checks in 6.0.
 const REMOVED_MODULE_OPTIONS: Record<string, string> = {
-  server: 'The server proxy is served below `nitro.apiBaseURL` and forwards every request as it is, so neither `server.basePath` nor `server.proxyMode` applies any more.',
+  server:
+    'The server proxy is served below `nitro.apiBaseURL` and forwards every request as it is, so neither `server.basePath` nor `server.proxyMode` applies any more.',
   client: 'Set `client: true` on each endpoint whose requests should skip the server proxy.',
   openAPITS: 'The types are generated with apiful, which takes no generator options.',
-  payloadCache: 'Pass `getCachedData` to `use<Name>Data` to serve a repeated request from the payload, or wrap a `$<name>` call in `useAsyncData`.',
+  payloadCache:
+    'Pass `getCachedData` to `use<Name>Data` to serve a repeated request from the payload, or wrap a `$<name>` call in `useAsyncData`.',
 }
 
 const REMOVED_ENDPOINT_OPTIONS: Record<string, string> = {
@@ -35,24 +37,31 @@ export function assertValidOptions(input: object) {
   for (const [endpointId, endpoint] of Object.entries(options.endpoints ?? {})) {
     for (const [key, replacement] of Object.entries(REMOVED_ENDPOINT_OPTIONS)) {
       if (endpoint[key] !== undefined)
-        optionErrors.push(`The \`${key}\` option of the endpoint \`${endpointId}\` was removed. ${replacement}`)
+        optionErrors.push(
+          `The \`${key}\` option of the endpoint \`${endpointId}\` was removed. ${replacement}`,
+        )
     }
 
-    if (endpoint.client !== true)
-      continue
+    if (endpoint.client !== true) continue
 
     if (endpoint.forwardCredentials)
-      optionErrors.push(`The endpoint \`${endpointId}\` sets both \`client\` and \`forwardCredentials\`. A client endpoint skips the server proxy, so there are no visitor credentials to forward.`)
+      optionErrors.push(
+        `The endpoint \`${endpointId}\` sets both \`client\` and \`forwardCredentials\`. A client endpoint skips the server proxy, so there are no visitor credentials to forward.`,
+      )
 
     if (endpoint.allowedRoutes)
-      optionErrors.push(`The endpoint \`${endpointId}\` sets both \`client\` and \`allowedRoutes\`. A client endpoint publishes its token and skips the server proxy, so the allowed routes protect nothing.`)
+      optionErrors.push(
+        `The endpoint \`${endpointId}\` sets both \`client\` and \`allowedRoutes\`. A client endpoint publishes its token and skips the server proxy, so the allowed routes protect nothing.`,
+      )
   }
 
   if (optionErrors.length) {
-    throw new Error([
-      'Invalid Nuxt API Party options:',
-      ...optionErrors.map(optionError => `- ${optionError}`),
-      `See the migration guide: ${MIGRATION_GUIDE_URL}`,
-    ].join('\n'))
+    throw new Error(
+      [
+        'Invalid Nuxt API Party options:',
+        ...optionErrors.map((optionError) => `- ${optionError}`),
+        `See the migration guide: ${MIGRATION_GUIDE_URL}`,
+      ].join('\n'),
+    )
   }
 }

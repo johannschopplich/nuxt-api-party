@@ -37,10 +37,10 @@ export default defineNuxtConfig({
       jsonPlaceholder: {
         url: process.env.JSON_PLACEHOLDER_API_BASE_URL!,
         // Sent as a bearer token with each request, from the server
-        token: process.env.JSON_PLACEHOLDER_API_TOKEN
-      }
-    }
-  }
+        token: process.env.JSON_PLACEHOLDER_API_TOKEN,
+      },
+    },
+  },
 })
 ```
 
@@ -53,7 +53,9 @@ Use these composables in your templates or components:
 
 ```vue
 <script setup lang="ts">
-const { data, refresh, error, status, clear } = await useJsonPlaceholderData<{ title: string }>('posts/1')
+const { data, refresh, error, status, clear } = await useJsonPlaceholderData<{ title: string }>(
+  'posts/1',
+)
 </script>
 
 <template>

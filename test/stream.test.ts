@@ -13,7 +13,10 @@ describe('endOnAbort', () => {
   })
 
   it('fails the stream where the source fails without an abort', async () => {
-    const reader = endOnAbort(streamFailingAfterOneChunk(), new AbortController().signal).getReader()
+    const reader = endOnAbort(
+      streamFailingAfterOneChunk(),
+      new AbortController().signal,
+    ).getReader()
     await reader.read()
 
     await expect(reader.read()).rejects.toThrow('Source failed')
@@ -23,13 +26,14 @@ describe('endOnAbort', () => {
 function streamFailingAfterOneChunk() {
   let hasSentChunk = false
 
-  return new ReadableStream<Uint8Array>({
-    pull(controller) {
-      if (hasSentChunk)
-        controller.error(new Error('Source failed'))
-      else
-        controller.enqueue(new Uint8Array(1))
-      hasSentChunk = true
+  return new ReadableStream<Uint8Array>(
+    {
+      pull(controller) {
+        if (hasSentChunk) controller.error(new Error('Source failed'))
+        else controller.enqueue(new Uint8Array(1))
+        hasSentChunk = true
+      },
     },
-  }, { highWaterMark: 0 })
+    { highWaterMark: 0 },
+  )
 }

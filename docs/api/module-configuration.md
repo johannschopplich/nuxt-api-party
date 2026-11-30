@@ -10,8 +10,8 @@ export default defineNuxtConfig({
   apiParty: {
     endpoints: {
       // ... Your endpoints go here
-    }
-  }
+    },
+  },
 })
 ```
 :::
@@ -47,22 +47,22 @@ export default defineNuxtConfig({
       // Will generate `$jsonPlaceholder` and `useJsonPlaceholderData`
       jsonPlaceholder: {
         url: process.env.JSON_PLACEHOLDER_API_BASE_URL!,
-        token: process.env.JSON_PLACEHOLDER_API_TOKEN!
+        token: process.env.JSON_PLACEHOLDER_API_TOKEN!,
       },
       // Will generate `$cms` and `useCmsData`
       cms: {
         url: process.env.CMS_API_BASE_URL!,
         headers: {
-          Authorization: `Basic ${globalThis.btoa(`${process.env.CMS_API_USERNAME}:${process.env.CMS_API_PASSWORD}`)}`
-        }
+          Authorization: `Basic ${globalThis.btoa(`${process.env.CMS_API_USERNAME}:${process.env.CMS_API_PASSWORD}`)}`,
+        },
       },
       // Will generate `$petStore` and `usePetStoreData` as well as types for each path
       petStore: {
         url: process.env.PET_STORE_API_BASE_URL!,
-        schema: `${process.env.PET_STORE_API_BASE_URL!}/openapi.json`
-      }
-    }
-  }
+        schema: `${process.env.PET_STORE_API_BASE_URL!}/openapi.json`,
+      },
+    },
+  },
 })
 ```
 
@@ -86,11 +86,11 @@ export default defineNuxtConfig({
       endpoints: {
         jsonPlaceholder: {
           url: '', // Will be populated from `NUXT_API_PARTY_ENDPOINTS_JSON_PLACEHOLDER_URL`
-          token: '' // Will be populated from `NUXT_API_PARTY_ENDPOINTS_JSON_PLACEHOLDER_TOKEN`
-        }
-      }
-    }
-  }
+          token: '', // Will be populated from `NUXT_API_PARTY_ENDPOINTS_JSON_PLACEHOLDER_TOKEN`
+        },
+      },
+    },
+  },
 })
 ```
 :::

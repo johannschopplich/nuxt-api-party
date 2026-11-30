@@ -1,7 +1,11 @@
 /// <reference path="./fixture/.nuxt/module/nuxt-api-party.schema.d.ts" />
 
 import type { ApiClient } from '../src/runtime/composables/$api'
-import type { $brokenSchemaApi, $runtimeSchemaApi, $unsetSchemaApi } from './fixture/.nuxt/module/nuxt-api-party'
+import type {
+  $brokenSchemaApi,
+  $runtimeSchemaApi,
+  $unsetSchemaApi,
+} from './fixture/.nuxt/module/nuxt-api-party'
 import type { $brokenSchemaApi as $serverBrokenSchemaApi } from './fixture/.nuxt/module/nuxt-api-party.nitro'
 import { describe, expectTypeOf, it } from 'vitest'
 

@@ -8,8 +8,7 @@ try {
       accept: 'application/json',
     },
   })
-}
-catch (error) {
+} catch (error) {
   useTestResult((error as NuxtError).data)
 }
 </script>

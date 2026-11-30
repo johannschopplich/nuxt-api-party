@@ -21,7 +21,7 @@ async function createPost() {
   const post = await $jsonPlaceholder('posts', {
     method: 'POST',
     body: {
-      foo: 'bar'
+      foo: 'bar',
     },
     async onRequest({ request }) {
       console.log(request)
@@ -34,7 +34,7 @@ async function createPost() {
     },
     async onResponseError({ response }) {
       console.log(response.status, response._data)
-    }
+    },
   })
 }
 ```
@@ -61,7 +61,7 @@ Start the calls together, before the first `await`:
 const { data } = await useAsyncData('post-with-comments', async () => {
   const [post, comments] = await Promise.all([
     $jsonPlaceholder('posts/1'),
-    $jsonPlaceholder('posts/1/comments')
+    $jsonPlaceholder('posts/1/comments'),
   ])
 
   return { post, comments }

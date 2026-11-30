@@ -26,8 +26,12 @@ describe('NitroRuntimeHooks', () => {
   })
 
   it('types the event of api-party:request and api-party:response as H3Event or undefined', () => {
-    expectTypeOf<Parameters<NitroRuntimeHooks['api-party:request']>[1]>().toEqualTypeOf<H3Event | undefined>()
-    expectTypeOf<Parameters<NitroRuntimeHooks['api-party:response']>[1]>().toEqualTypeOf<H3Event | undefined>()
+    expectTypeOf<Parameters<NitroRuntimeHooks['api-party:request']>[1]>().toEqualTypeOf<
+      H3Event | undefined
+    >()
+    expectTypeOf<Parameters<NitroRuntimeHooks['api-party:response']>[1]>().toEqualTypeOf<
+      H3Event | undefined
+    >()
   })
 
   it('passes the endpoint ID to api-party:request and api-party:response', () => {

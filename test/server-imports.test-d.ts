@@ -11,7 +11,9 @@ declare const petStore: typeof $petStore
 
 describe('$jsonPlaceholder', () => {
   it('returns the response type the call names', () => {
-    expectTypeOf(jsonPlaceholder<{ title: string }>('posts/1')).resolves.toEqualTypeOf<{ title: string }>()
+    expectTypeOf(jsonPlaceholder<{ title: string }>('posts/1')).resolves.toEqualTypeOf<{
+      title: string
+    }>()
   })
 
   it('accepts the path, method, query, headers and body options', () => {
@@ -27,10 +29,10 @@ describe('$jsonPlaceholder', () => {
 
 describe('$petStore', () => {
   it('types the response from the schema', () => {
-    expectTypeOf(petStore('/pet/{petId}', {
-      path: { petId: 1 },
-    }))
-      .resolves
-      .toEqualTypeOf<PetStoreComponents['schemas']['Pet']>()
+    expectTypeOf(
+      petStore('/pet/{petId}', {
+        path: { petId: 1 },
+      }),
+    ).resolves.toEqualTypeOf<PetStoreComponents['schemas']['Pet']>()
   })
 })

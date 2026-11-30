@@ -1,3 +1,3 @@
 import { defineEventHandler, getQuery } from '#imports'
 
-export default defineEventHandler(event => getQuery(event))
+export default defineEventHandler((event) => getQuery(event))

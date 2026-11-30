@@ -10,62 +10,24 @@ export default defineConfig({
   description,
   srcExclude: ['**/parts/*.md', 'adr/**'],
   head: [
-    [
-      'link',
-      { rel: 'icon', href: '/logo.svg', type: 'image/svg+xml' },
-    ],
-    [
-      'meta',
-      { name: 'author', content: 'Johann Schopplich' },
-    ],
-    [
-      'meta',
-      { property: 'og:type', content: 'website' },
-    ],
-    [
-      'meta',
-      { property: 'og:url', content: ogUrl },
-    ],
-    [
-      'meta',
-      { property: 'og:title', content: name },
-    ],
-    [
-      'meta',
-      { property: 'og:description', content: description },
-    ],
-    [
-      'meta',
-      { property: 'og:image', content: ogImage },
-    ],
-    [
-      'meta',
-      { name: 'twitter:title', content: name },
-    ],
-    [
-      'meta',
-      { name: 'twitter:description', content: description },
-    ],
-    [
-      'meta',
-      { name: 'twitter:image', content: ogImage },
-    ],
-    [
-      'meta',
-      { name: 'twitter:site', content: '@jschopplich' },
-    ],
-    [
-      'meta',
-      { name: 'twitter:card', content: 'summary_large_image' },
-    ],
+    ['link', { rel: 'icon', href: '/logo.svg', type: 'image/svg+xml' }],
+    ['meta', { name: 'author', content: 'Johann Schopplich' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:url', content: ogUrl }],
+    ['meta', { property: 'og:title', content: name }],
+    ['meta', { property: 'og:description', content: description }],
+    ['meta', { property: 'og:image', content: ogImage }],
+    ['meta', { name: 'twitter:title', content: name }],
+    ['meta', { name: 'twitter:description', content: description }],
+    ['meta', { name: 'twitter:image', content: ogImage }],
+    ['meta', { name: 'twitter:site', content: '@jschopplich' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
 
   appearance: 'dark',
 
   vite: {
-    plugins: [
-      UnoCSS(),
-    ],
+    plugins: [UnoCSS()],
   },
 
   themeConfig: {
@@ -99,7 +61,10 @@ export default defineConfig({
           { text: 'Hooks', link: '/guides/hooks' },
           { text: 'Interceptors', link: '/guides/interceptors' },
           { text: 'Migration', link: '/advanced/migration' },
-          { text: 'Migrating From nuxt-open-fetch', link: '/guides/migrating-from-nuxt-open-fetch' },
+          {
+            text: 'Migrating From nuxt-open-fetch',
+            link: '/guides/migrating-from-nuxt-open-fetch',
+          },
         ],
       },
       {
@@ -109,9 +74,7 @@ export default defineConfig({
       },
       {
         text: `v${version}`,
-        items: [
-          { text: 'Release Notes', link: releases },
-        ],
+        items: [{ text: 'Release Notes', link: releases }],
       },
     ],
 
@@ -122,13 +85,12 @@ export default defineConfig({
       '/api/': sidebarApi(),
     },
 
-    socialLinks: [
-      { icon: 'github', link: github },
-    ],
+    socialLinks: [{ icon: 'github', link: github }],
 
     footer: {
       message: 'Released under the MIT License.',
-      copyright: 'Copyright © 2022-PRESENT Johann Schopplich & Matthew Messinger.<br>Icon by <a href="https://konkon.zip">Konkon</a>',
+      copyright:
+        'Copyright © 2022-PRESENT Johann Schopplich & Matthew Messinger.<br>Icon by <a href="https://konkon.zip">Konkon</a>',
     },
 
     search: {
@@ -187,9 +149,7 @@ function sidebarApi(): DefaultTheme.SidebarItem[] {
     },
     {
       text: 'Types',
-      items: [
-        { text: 'OpenAPI Type Helpers', link: '/api/openapi-types' },
-      ],
+      items: [{ text: 'OpenAPI Type Helpers', link: '/api/openapi-types' }],
     },
   ]
 }

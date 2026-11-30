@@ -43,7 +43,7 @@ describe('nuxt-api-party route', async () => {
 
   it('sends a client endpoint request to the endpoint URL as written, outside app.baseURL', async () => {
     const page = await createPage('/app/client-endpoint-request-in-browser')
-    const request = page.waitForRequest(request => request.url().includes('/todos'))
+    const request = page.waitForRequest((request) => request.url().includes('/todos'))
 
     await page.getByTestId('request').click()
 

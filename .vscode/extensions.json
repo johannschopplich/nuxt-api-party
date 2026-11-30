@@ -1,7 +1,3 @@
 {
-  "recommendations": [
-    "dbaeumer.vscode-eslint",
-    "oxc.oxc-vscode",
-    "Vue.volar"
-  ]
+  "recommendations": ["dbaeumer.vscode-eslint", "oxc.oxc-vscode", "Vue.volar"]
 }

@@ -3,7 +3,5 @@ import { $clientApi } from '#imports'
 </script>
 
 <template>
-  <button data-testid="request" @click="$clientApi('todos')">
-    Request
-  </button>
+  <button data-testid="request" @click="$clientApi('todos')">Request</button>
 </template>

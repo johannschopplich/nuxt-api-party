@@ -18,6 +18,8 @@ describe('module setup', () => {
       },
     })
 
-    await expect(nuxt).rejects.toThrow('The `cookies` option of the endpoint `legacyApi` was removed.')
+    await expect(nuxt).rejects.toThrow(
+      'The `cookies` option of the endpoint `legacyApi` was removed.',
+    )
   })
 })

@@ -102,8 +102,6 @@ describe('isAllowedRoute', () => {
   })
 
   it('refuses every method with an empty methods list', () => {
-    expect(isAllowedRoute([
-      { path: '/articles', methods: [] },
-    ], '/articles', 'GET')).toBe(false)
+    expect(isAllowedRoute([{ path: '/articles', methods: [] }], '/articles', 'GET')).toBe(false)
   })
 })

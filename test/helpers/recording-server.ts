@@ -63,7 +63,7 @@ export function recordingEndpoints(host: string) {
     tokenApi: {
       url: `http://${host}/base`,
       token: 'endpoint-token',
-      headers: { 'x-endpoint': 'endpoint', 'Authorization': 'Basic endpoint' },
+      headers: { 'x-endpoint': 'endpoint', Authorization: 'Basic endpoint' },
       query: { tenant: 'a', locale: 'en' },
       forwardCredentials: true,
     },
@@ -94,13 +94,11 @@ export async function startRecordingServer(): Promise<RecordingServer> {
   const abandonedUrls: string[] = []
   const server = createServer(async (request, response) => {
     response.on('close', () => {
-      if (!response.writableFinished)
-        abandonedUrls.push(request.url!)
+      if (!response.writableFinished) abandonedUrls.push(request.url!)
     })
 
     const chunks: Buffer[] = []
-    for await (const chunk of request)
-      chunks.push(chunk)
+    for await (const chunk of request) chunks.push(chunk)
 
     requests.push({
       url: request.url!,
@@ -109,8 +107,7 @@ export async function startRecordingServer(): Promise<RecordingServer> {
       body: Buffer.concat(chunks).toString(),
     })
 
-    if (request.url!.endsWith('/set-cookie'))
-      response.setHeader('set-cookie', UPSTREAM_COOKIE)
+    if (request.url!.endsWith('/set-cookie')) response.setHeader('set-cookie', UPSTREAM_COOKIE)
 
     if (request.url!.endsWith('/redirect'))
       response.writeHead(302, { location: UPSTREAM_REDIRECT_LOCATION })
@@ -121,8 +118,7 @@ export async function startRecordingServer(): Promise<RecordingServer> {
       return
     }
 
-    if (request.url!.endsWith('/hang'))
-      return
+    if (request.url!.endsWith('/hang')) return
 
     if (request.url!.endsWith('/stream')) {
       const interval = setInterval(() => response.write('chunk'), 10)
@@ -132,17 +128,18 @@ export async function startRecordingServer(): Promise<RecordingServer> {
 
     response.end()
   })
-  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
 
   return {
     host: `127.0.0.1:${(server.address() as AddressInfo).port}`,
     requests,
     abandonedUrls,
     get requestUrls() {
-      return requests.map(request => request.url)
+      return requests.map((request) => request.url)
     },
-    close: () => new Promise<void>((resolve, reject) => server.close(error => error
-      ? reject(error)
-      : resolve())),
+    close: () =>
+      new Promise<void>((resolve, reject) =>
+        server.close((error) => (error ? reject(error) : resolve())),
+      ),
   }
 }

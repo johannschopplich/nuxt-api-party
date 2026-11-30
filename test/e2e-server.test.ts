@@ -1,7 +1,11 @@
 import { join } from 'node:path'
 import { fetch, setup } from '@nuxt/test-utils/e2e'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-import { ABSOLUTE_PATH_TEMPLATES, recordingEndpoints, startRecordingServer } from './helpers/recording-server'
+import {
+  ABSOLUTE_PATH_TEMPLATES,
+  recordingEndpoints,
+  startRecordingServer,
+} from './helpers/recording-server'
 
 describe('nuxt-api-party server', async () => {
   const backend = await startRecordingServer()
@@ -60,15 +64,16 @@ describe('nuxt-api-party server', async () => {
     })
   })
 
-  it.each(ABSOLUTE_PATH_TEMPLATES)('keeps a call to %s below the endpoint URL', async (pathTemplate) => {
-    const path = pathTemplate.replace('{host}', backend.host)
+  it.each(ABSOLUTE_PATH_TEMPLATES)(
+    'keeps a call to %s below the endpoint URL',
+    async (pathTemplate) => {
+      const path = pathTemplate.replace('{host}', backend.host)
 
-    await fetch(`/api/server-request/backendApi/unused?path=${encodeURIComponent(path)}`)
+      await fetch(`/api/server-request/backendApi/unused?path=${encodeURIComponent(path)}`)
 
-    expect(backend.requestUrls).toEqual([
-      expect.stringMatching(/^\/base\//),
-    ])
-  })
+      expect(backend.requestUrls).toEqual([expect.stringMatching(/^\/base\//)])
+    },
+  )
 
   it('leaves an upstream redirect unfollowed', async () => {
     await fetch('/api/server-request/backendApi/redirect')

@@ -11,10 +11,10 @@ export default defineNuxtConfig({
     endpoints: {
       myApi: {
         url: process.env.MY_API_BASE_URL!,
-        forwardCredentials: true
-      }
-    }
-  }
+        forwardCredentials: true,
+      },
+    },
+  },
 })
 ```
 :::

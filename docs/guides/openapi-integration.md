@@ -97,10 +97,10 @@ export default defineNuxtConfig({
     endpoints: {
       myApi: {
         url: process.env.MY_API_API_BASE_URL!,
-        schema: './schemas/myApi.yaml'
-      }
-    }
-  }
+        schema: './schemas/myApi.yaml',
+      },
+    },
+  },
 })
 ```
 :::
@@ -120,8 +120,8 @@ To work with path parameters, set an object of parameters to the `path` property
 ```ts
 const data = await $myApi('/foo/{id}', {
   path: {
-    id: 10
-  }
+    id: 10,
+  },
 })
 ```
 
@@ -132,8 +132,8 @@ const id = ref(10)
 
 const { data } = await useMyApiData('/foo/{id}', {
   path: () => ({
-    id: id.value
-  })
+    id: id.value,
+  }),
 })
 ```
 
@@ -152,11 +152,11 @@ const resultGet = await $myApi('/foo')
 //    ^? { id?: number; bar: string }[]
 
 const resultPost = await $myApi('/foo', {
-//    ^? { id?: number; bar: string }
+  //    ^? { id?: number; bar: string }
   method: 'POST',
   body: {
-    bar: 'string'
-  }
+    bar: 'string',
+  },
 })
 ```
 

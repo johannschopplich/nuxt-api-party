@@ -18,9 +18,7 @@ const { data: dataByParameter } = await useTestApiData<{ id: string }>('items/{i
 
 <template>
   <div>
-    <button data-testid="next-id" @click="id++">
-      Next ID
-    </button>
+    <button data-testid="next-id" @click="id++">Next ID</button>
     <output data-testid="id">{{ data?.id }}</output>
     <output data-testid="id-by-parameter">{{ dataByParameter?.id }}</output>
   </div>

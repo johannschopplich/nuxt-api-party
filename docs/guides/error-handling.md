@@ -8,7 +8,9 @@ The `useMyApiData` composables integrate with Nuxt's error handling and expose e
 
 ```vue
 <script setup lang="ts">
-const { data, error } = await useJsonPlaceholderData<{ title: string }, { message?: string }>('posts/invalid-id')
+const { data, error } = await useJsonPlaceholderData<{ title: string }, { message?: string }>(
+  'posts/invalid-id',
+)
 
 if (error.value) {
   console.error('Request failed:', error.value.statusText)
@@ -46,13 +48,12 @@ async function createPost() {
       method: 'POST',
       body: {
         title: 'New Post',
-        body: 'Content here'
-      }
+        body: 'Content here',
+      },
     })
 
     console.log('Post created:', result)
-  }
-  catch (error) {
+  } catch (error) {
     const _error = error as FetchError
 
     console.error('Request failed:', _error.statusMessage)
@@ -75,8 +76,7 @@ import type { FetchError } from 'ofetch'
 export default defineEventHandler(async (event) => {
   try {
     return await $jsonPlaceholder(`posts/${getRouterParam(event, 'id')}`)
-  }
-  catch (error) {
+  } catch (error) {
     const { statusCode = 500, statusMessage, data } = error as FetchError
     setResponseStatus(event, statusCode, statusMessage)
     return data

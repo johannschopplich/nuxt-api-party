@@ -8,13 +8,13 @@ For more information on how to work with hooks, see the [Nuxt documentation](htt
 
 ## Available Hooks
 
-| Hook Name            | Runs In | Arguments                    | Description                                                                                              |
-| -------------------- | ------- | ---------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `api-party:extend`   | Build   | `options`                    | Called at module initialization, before the module reads the endpoints. Allows modifying them.          |
-| `api-party:request`  | Nuxt    | `ctx, endpointId`            | Called before each request a composable sends, in the browser and during SSR.                           |
-| `api-party:response` | Nuxt    | `ctx, endpointId`            | Called after each response a composable receives, error responses included.                            |
-| `api-party:request`  | Nitro   | `ctx, event, endpointId`     | Called before each request the server proxy or a [server import](/api/server-imports) sends to the API. |
-| `api-party:response` | Nitro   | `ctx, event, endpointId`     | Called after each response the server proxy or a server import receives from the API.                   |
+| Hook Name            | Runs In | Arguments                | Description                                                                                             |
+| -------------------- | ------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `api-party:extend`   | Build   | `options`                | Called at module initialization, before the module reads the endpoints. Allows modifying them.          |
+| `api-party:request`  | Nuxt    | `ctx, endpointId`        | Called before each request a composable sends, in the browser and during SSR.                           |
+| `api-party:response` | Nuxt    | `ctx, endpointId`        | Called after each response a composable receives, error responses included.                             |
+| `api-party:request`  | Nitro   | `ctx, event, endpointId` | Called before each request the server proxy or a [server import](/api/server-imports) sends to the API. |
+| `api-party:response` | Nitro   | `ctx, event, endpointId` | Called after each response the server proxy or a server import receives from the API.                   |
 
 `ctx` is the [`ofetch`](https://github.com/unjs/ofetch) context of the request, the same object an interceptor receives: `ctx.request`, `ctx.options` and, in a response hook, `ctx.response`.
 
@@ -46,8 +46,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     // Add a unique request ID to each request
     ctx.options.headers.set('X-Request-Id', crypto.randomUUID())
 
-    if (endpointId === 'jsonPlaceholder')
-      ctx.options.retry ??= 3
+    if (endpointId === 'jsonPlaceholder') ctx.options.retry ??= 3
   })
 })
 ```
@@ -67,8 +66,7 @@ Register Nitro runtime hooks in a server plugin. They fire for every request the
 ```ts [server/plugins/api-party.ts]
 export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook('api-party:request', async (ctx, event, endpointId) => {
-    if (endpointId !== 'myApi' || !event)
-      return
+    if (endpointId !== 'myApi' || !event) return
 
     // Fetch a token for the visitor and attach it to the request
     const token = await getUserToken(event)

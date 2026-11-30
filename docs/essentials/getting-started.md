@@ -25,10 +25,10 @@ export default defineNuxtConfig({
       jsonPlaceholder: {
         url: process.env.JSON_PLACEHOLDER_API_BASE_URL!,
         // Optional: Sent as a bearer token with every request, from the server
-        token: process.env.JSON_PLACEHOLDER_API_TOKEN!
-      }
-    }
-  }
+        token: process.env.JSON_PLACEHOLDER_API_TOKEN!,
+      },
+    },
+  },
 })
 ```
 :::
@@ -75,7 +75,7 @@ const { data: post, refresh, error, status } = await useJsonPlaceholderData<Post
 
 // Fetch multiple posts with query parameters
 const { data: posts } = await useJsonPlaceholderData<Post[]>('posts', {
-  query: { _limit: 10 }
+  query: { _limit: 10 },
 })
 </script>
 
@@ -85,9 +85,7 @@ const { data: posts } = await useJsonPlaceholderData<Post[]>('posts', {
     <article v-if="post">
       <h1>{{ post.title }}</h1>
       <p>{{ post.body }}</p>
-      <button @click="refresh()">
-        Refresh
-      </button>
+      <button @click="refresh()">Refresh</button>
     </article>
 
     <!-- Posts list -->
@@ -99,9 +97,7 @@ const { data: posts } = await useJsonPlaceholderData<Post[]>('posts', {
     </div>
 
     <!-- Loading & Error states -->
-    <p v-if="status === 'pending'">
-      Loading...
-    </p>
+    <p v-if="status === 'pending'">Loading...</p>
     <p v-if="error">
       {{ error.statusText }}
     </p>
@@ -116,7 +112,7 @@ Use the `$jsonPlaceholder` composable for programmatic requests, form submission
 ```ts
 const post = await $jsonPlaceholder('posts', {
   method: 'POST',
-  body: { title: 'Hello', body: 'World', userId: 1 }
+  body: { title: 'Hello', body: 'World', userId: 1 },
 })
 ```
 

@@ -4,13 +4,13 @@ Each endpoint gives you two composables: `useMyApiData` is built on Nuxt's `useF
 
 ## Comparison
 
-|                     | `useMyApiData`                                                                    | `$myApi`                          |
-| ------------------- | --------------------------------------------------------------------------------- | --------------------------------- |
-| **Returns**         | [`AsyncData`](https://nuxt.com/docs/api/composables/use-async-data#return-values)  | A promise of the response data    |
-| **On failure**      | A reactive `error` value                                                          | Throws                            |
-| **Caching**         | Nuxt payload, with `getCachedData` and deduplication                              | None of its own                   |
-| **Server rendering**| Hydrates automatically                                                            | Fetches again on hydration        |
-| **Reach for it**    | Page and component data                                                           | Mutations and programmatic calls  |
+|                      | `useMyApiData`                                                                    | `$myApi`                         |
+| -------------------- | --------------------------------------------------------------------------------- | -------------------------------- |
+| **Returns**          | [`AsyncData`](https://nuxt.com/docs/api/composables/use-async-data#return-values) | A promise of the response data   |
+| **On failure**       | A reactive `error` value                                                          | Throws                           |
+| **Caching**          | Nuxt payload, with `getCachedData` and deduplication                              | None of its own                  |
+| **Server rendering** | Hydrates automatically                                                            | Fetches again on hydration       |
+| **Reach for it**     | Page and component data                                                           | Mutations and programmatic calls |
 
 ## Reactive Data Fetching
 
@@ -31,9 +31,7 @@ function nextPost() {
 <template>
   <div>
     <h1>{{ data?.title }}</h1>
-    <button @click="nextPost()">
-      Next Post
-    </button>
+    <button @click="nextPost()">Next Post</button>
   </div>
 </template>
 ```
@@ -56,13 +54,11 @@ export default defineNuxtPlugin(async () => {
   const settings = useState<Record<string, unknown> | null>('app.settings', () => null)
 
   // Hydrated from the server's response
-  if (settings.value)
-    return
+  if (settings.value) return
 
   try {
     settings.value = await $jsonPlaceholder('settings')
-  }
-  catch (error) {
+  } catch (error) {
     console.error('Failed to load settings:', error)
   }
 })

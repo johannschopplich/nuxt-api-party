@@ -7,12 +7,12 @@ import { $petStore, computed, ref, usePetStoreData, watch } from '#imports'
 type Pet = Components['schemas']['Pet']
 
 const availableStatus = ['pending', 'sold', 'available'] as const
-const status = ref<typeof availableStatus[number]>('pending')
+const status = ref<(typeof availableStatus)[number]>('pending')
 
 const { data: user, execute } = await usePetStoreData('/user/{username}', {
   path: { username: 'user1' },
   headers: {
-    'api_key': 'special',
+    api_key: 'special',
     'x-test-header': 'test',
   },
 })
@@ -29,7 +29,7 @@ const { data, error } = await usePetStoreData('/pet/findByStatus', {
   },
 })
 
-watch(error, value => console.error(value))
+watch(error, (value) => console.error(value))
 
 async function updateUser() {
   try {
@@ -42,8 +42,7 @@ async function updateUser() {
       },
     })
     await execute()
-  }
-  catch (error) {
+  } catch (error) {
     console.error(error)
   }
 }
@@ -58,8 +57,7 @@ async function fetchPetData(petId: number) {
         petId,
       },
     })
-  }
-  catch (error) {
+  } catch (error) {
     console.error(error)
   }
 }
@@ -83,8 +81,7 @@ async function abandonGarfield() {
         ],
       } satisfies Pet,
     })
-  }
-  catch (error) {
+  } catch (error) {
     console.error(error as NuxtError)
     // Log the API response body.
     console.error('Response body:', (error as NuxtError).data)
@@ -97,12 +94,11 @@ async function removePet(petId: number) {
       method: 'DELETE',
       path: { petId },
       headers: {
-        'api_key': 'special-key',
+        api_key: 'special-key',
         'x-test-header': 'test',
       },
     })
-  }
-  catch (error) {
+  } catch (error) {
     console.error(error)
   }
 }
@@ -111,16 +107,11 @@ async function removePet(petId: number) {
 <template>
   <div>
     <h2>User</h2>
-    <p
-      v-if="user"
-      class="name"
-    >
+    <p v-if="user" class="name">
       {{ user.firstName }} {{ user.lastName }}
-      <button @click="updateUser">
-        Update
-      </button>
+      <button @click="updateUser">Update</button>
     </p>
-    <hr>
+    <hr />
 
     <h2>usePetStoreData</h2>
     <p>Status: {{ status }}</p>
@@ -132,25 +123,18 @@ async function removePet(petId: number) {
 
     <h3>Pets</h3>
     <ul>
-      <li
-        v-for="pet in data"
-        :key="pet.id"
-      >
-        <button
-          @click="fetchPetData(pet.id!)"
-        >
+      <li v-for="pet in data" :key="pet.id">
+        <button @click="fetchPetData(pet.id!)">
           {{ pet.name }}
         </button>
       </li>
     </ul>
     <pre>{{ JSON.stringify(petData, undefined, 2) }}</pre>
-    <hr>
+    <hr />
 
     <h3>Abandon Garfield</h3>
     <p>
-      <button @click="abandonGarfield">
-        Put up Garfield
-      </button>
+      <button @click="abandonGarfield">Put up Garfield</button>
     </p>
     <template v-if="createdPet">
       <p>Garfield can now be adopted.</p>

@@ -41,12 +41,12 @@ The proxy passes redirects back as the API sent them instead of following them. 
 
 Some requests never reach the API:
 
-| Status | Cause |
-| ------ | ----- |
-| `400` | The path could climb above the endpoint URL – see [Allowed Routes](/guides/allowed-routes#paths-the-proxy-refuses). |
-| `403` | The route is not among the endpoint's [allowed routes](/guides/allowed-routes), or a cross-site request targets an endpoint that [forwards credentials](/guides/credential-forwarding#cross-site-requests). |
-| `404` | No endpoint with this ID exists. |
-| `502` | The API cannot be reached, or a hook threw an error other than an h3 error. |
+| Status | Cause                                                                                                                                                                                                       |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | The path could climb above the endpoint URL – see [Allowed Routes](/guides/allowed-routes#paths-the-proxy-refuses).                                                                                         |
+| `403`  | The route is not among the endpoint's [allowed routes](/guides/allowed-routes), or a cross-site request targets an endpoint that [forwards credentials](/guides/credential-forwarding#cross-site-requests). |
+| `404`  | No endpoint with this ID exists.                                                                                                                                                                            |
+| `502`  | The API cannot be reached, or a hook threw an error other than an h3 error.                                                                                                                                 |
 
 A Nitro [request hook](/guides/hooks#nitro-runtime-hooks) that throws an h3 error, such as a `401`, answers with that error instead.
 

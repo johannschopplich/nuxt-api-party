@@ -10,9 +10,7 @@ const { data } = await useTestApiData<{ version: string }>('echo-query', {
 
 <template>
   <div>
-    <button data-testid="next-version" @click="version++">
-      Next version
-    </button>
+    <button data-testid="next-version" @click="version++">Next version</button>
     <output data-testid="version">{{ data?.version }}</output>
   </div>
 </template>

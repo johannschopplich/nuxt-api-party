@@ -9,14 +9,18 @@ import type { AllowedRoute } from '../types'
  * line break, and no dot segment, the last also percent-encoded once or with a `;` parameter.
  */
 export function isPathBelowBase(path: string) {
-  const segments = path.split('?', 1)[0]!.replace(/%2e/gi, '.').replace(/%3b/gi, ';').split(/[/\\#]|%2f|%5c/i)
+  const segments = path
+    .split('?', 1)[0]!
+    .replace(/%2e/gi, '.')
+    .replace(/%3b/gi, ';')
+    .split(/[/\\#]|%2f|%5c/i)
 
   return !(
-    /[\t\n\r\u2028\u2029]/.test(path)
+    /[\t\n\r\u2028\u2029]/.test(path) ||
     // RFC 3986 forbids a colon in the first segment of a relative path.
-    || /^[^/?#]*:/.test(path)
-    || /^[\s\u0000-\u001F]*(?:[/\\]\s*){2}/.test(path)
-    || segments.some(segment => /^\.{1,2}(?:;|[\u0000-\u0020]*$)/.test(segment))
+    /^[^/?#]*:/.test(path) ||
+    /^[\s\u0000-\u001F]*(?:[/\\]\s*){2}/.test(path) ||
+    segments.some((segment) => /^\.{1,2}(?:;|[\u0000-\u0020]*$)/.test(segment))
   )
 }
 
@@ -27,8 +31,8 @@ export function resolveRoutePath(requestURL: string, baseURL: string) {
   const basePath = base.pathname.replace(/\/$/, '')
 
   if (
-    target.origin !== base.origin
-    || (target.pathname !== basePath && !target.pathname.startsWith(`${basePath}/`))
+    target.origin !== base.origin ||
+    (target.pathname !== basePath && !target.pathname.startsWith(`${basePath}/`))
   ) {
     return
   }
@@ -41,14 +45,15 @@ export function isAllowedRoute(
   routePath: string,
   method: string,
 ) {
-  if (!allowedRoutes)
-    return true
+  if (!allowedRoutes) return true
 
   const requestMethod = method.toUpperCase()
   const pathSegments = splitPath(routePath)
-  return allowedRoutes.some(route =>
-    (!route.methods || route.methods.some(routeMethod => routeMethod.toUpperCase() === requestMethod))
-    && matchesPattern(splitPath(route.path).map(encodePathSegment), pathSegments),
+  return allowedRoutes.some(
+    (route) =>
+      (!route.methods ||
+        route.methods.some((routeMethod) => routeMethod.toUpperCase() === requestMethod)) &&
+      matchesPattern(splitPath(route.path).map(encodePathSegment), pathSegments),
   )
 }
 
@@ -61,20 +66,18 @@ function splitPath(path: string) {
  * segments and cut at `?` and `#`, letting a pattern match more than it says.
  */
 function encodePathSegment(segment: string) {
-  return segment.replace(/[\u0000-\u0020"#<>?^`{}\u007F-\u{10FFFF}]/gu, character => encodeURIComponent(character))
+  return segment.replace(/[\u0000-\u0020"#<>?^`{}\u007F-\u{10FFFF}]/gu, (character) =>
+    encodeURIComponent(character),
+  )
 }
 
 function matchesPattern(patternSegments: string[], pathSegments: string[]) {
   for (const [index, patternSegment] of patternSegments.entries()) {
-    if (patternSegment === '**' && index === patternSegments.length - 1)
-      return true
+    if (patternSegment === '**' && index === patternSegments.length - 1) return true
 
     const pathSegment = pathSegments[index]
-    if (pathSegment === undefined)
-      return false
-    if (patternSegment === '*'
-      ? pathSegment === ''
-      : patternSegment !== pathSegment) {
+    if (pathSegment === undefined) return false
+    if (patternSegment === '*' ? pathSegment === '' : patternSegment !== pathSegment) {
       return false
     }
   }

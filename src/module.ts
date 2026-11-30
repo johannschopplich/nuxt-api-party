@@ -4,7 +4,17 @@ import type { QueryObject } from 'ufo'
 import type { OpenAPITypes } from './openapi'
 import type { AllowedRoute } from './runtime/types'
 import { fileURLToPath } from 'node:url'
-import { addImportsSources, addServerHandler, addServerImports, addServerTemplate, addTemplate, addTypeTemplate, createResolver, defineNuxtModule, updateTemplates } from '@nuxt/kit'
+import {
+  addImportsSources,
+  addServerHandler,
+  addServerImports,
+  addServerTemplate,
+  addTemplate,
+  addTypeTemplate,
+  createResolver,
+  defineNuxtModule,
+  updateTemplates,
+} from '@nuxt/kit'
 import { generateTypeHelpers } from 'apiful/openapi/generate'
 import { watch } from 'chokidar'
 import { defu } from 'defu'
@@ -101,9 +111,13 @@ export default defineNuxtModule<ModuleOptions>().with({
     const getRawComposableName = (endpointId: string) => `$${camelCase(endpointId)}`
     const getDataComposableName = (endpointId: string) => `use${pascalCase(endpointId)}Data`
     // Decides per endpoint whether its raw and its data composable are typed, so the two never diverge.
-    const getComposableTypes = (endpointId: string, typedEndpointIds: string[]) => typedEndpointIds.includes(endpointId)
-      ? { raw: `OpenAPIClient<${pascalCase(endpointId)}Paths>`, data: `UseOpenAPIData<${pascalCase(endpointId)}Paths>` }
-      : { raw: 'ApiClient', data: 'UseApiData' }
+    const getComposableTypes = (endpointId: string, typedEndpointIds: string[]) =>
+      typedEndpointIds.includes(endpointId)
+        ? {
+            raw: `OpenAPIClient<${pascalCase(endpointId)}Paths>`,
+            data: `UseOpenAPIData<${pascalCase(endpointId)}Paths>`,
+          }
+        : { raw: 'ApiClient', data: 'UseApiData' }
     // Exported from the template only because Nuxt compiles a `createUseFetch` call in an export declaration alone.
     const getFetchComposableName = (endpointId: string) => `_use${pascalCase(endpointId)}Fetch`
 
@@ -120,11 +134,16 @@ export default defineNuxtModule<ModuleOptions>().with({
     const defaultClientEndpointIds = nuxt.options.ssr
       ? []
       : Object.entries(mergedOptions.endpoints)
-          .filter(([, endpoint]) => endpoint.client == null && !endpoint.forwardCredentials && !endpoint.allowedRoutes)
+          .filter(
+            ([, endpoint]) =>
+              endpoint.client == null && !endpoint.forwardCredentials && !endpoint.allowedRoutes,
+          )
           .map(([endpointId]) => endpointId)
 
     if (defaultClientEndpointIds.length) {
-      logger.info(`Sending the requests of ${defaultClientEndpointIds.map(i => `\`${i}\``).join(', ')} straight to the API because SSR is disabled. Set \`client: false\` on an endpoint to keep it on the server proxy.`)
+      logger.info(
+        `Sending the requests of ${defaultClientEndpointIds.map((i) => `\`${i}\``).join(', ')} straight to the API because SSR is disabled. Set \`client: false\` on an endpoint to keep it on the server proxy.`,
+      )
     }
 
     // Types are generated from the schema at build time, so it stays out of the runtime config the server bundle
@@ -133,9 +152,7 @@ export default defineNuxtModule<ModuleOptions>().with({
       endpoints: Object.fromEntries(
         Object.entries(mergedOptions.endpoints).map(([endpointId, { schema, ...endpoint }]) => [
           endpointId,
-          defaultClientEndpointIds.includes(endpointId)
-            ? { ...endpoint, client: true }
-            : endpoint,
+          defaultClientEndpointIds.includes(endpointId) ? { ...endpoint, client: true } : endpoint,
         ]),
       ),
     }
@@ -161,21 +178,19 @@ export default defineNuxtModule<ModuleOptions>().with({
     // Nuxt passes the transpiled directories on to Nitro to inline, so the server runtime is bundled as well.
     nuxt.options.build.transpile.push(resolve('runtime'))
 
-    const relativeTo = (path: string) => relative(
-      resolve(nuxt.options.rootDir, nuxt.options.buildDir, 'module'),
-      resolve(path),
-    )
+    const relativeTo = (path: string) =>
+      relative(resolve(nuxt.options.rootDir, nuxt.options.buildDir, 'module'), resolve(path))
 
     const endpointKeys = Object.keys(resolvedOptions.endpoints)
     const schemaEndpoints = Object.fromEntries(
-      Object.entries(mergedOptions.endpoints)
-        .filter(([, endpoint]) => hasSchema(endpoint)),
+      Object.entries(mergedOptions.endpoints).filter(([, endpoint]) => hasSchema(endpoint)),
     )
     const schemaEndpointIds = Object.keys(schemaEndpoints)
 
     // Loads the schemas once across templates, and again only after a watched schema file changes.
     let openAPITypes: Promise<OpenAPITypes> | undefined
-    const loadOpenAPITypes = () => openAPITypes ??= generateOpenAPITypes(schemaEndpoints, { rootDir: nuxt.options.rootDir })
+    const loadOpenAPITypes = () =>
+      (openAPITypes ??= generateOpenAPITypes(schemaEndpoints, { rootDir: nuxt.options.rootDir }))
 
     // Nitro serves `server/api` below `apiBaseURL`, and the proxy joins it there.
     const proxyRoute = joinURL(nuxt.options.nitro.apiBaseURL || '/api', '__api_party')
@@ -192,28 +207,35 @@ export default defineNuxtModule<ModuleOptions>().with({
 
     // The alias gives the server imports their types; the virtual module of the same name provides their code.
     nuxt.options.nitro.alias ||= {}
-    nuxt.options.nitro.alias[`#${moduleName}/server`] = resolve(nuxt.options.buildDir, `module/${moduleName}.nitro`)
+    nuxt.options.nitro.alias[`#${moduleName}/server`] = resolve(
+      nuxt.options.buildDir,
+      `module/${moduleName}.nitro`,
+    )
 
     addServerTemplate({
       filename: `#${moduleName}/server`,
-      getContents: () => `
+      getContents: () =>
+        `
 import { _$api } from '${resolve('runtime/server/$api')}'
-${endpointKeys.map(i => `
+${endpointKeys
+  .map((i) =>
+    `
 export const ${getRawComposableName(i)} = (...args) => _$api('${i}', ...args)
-`.trimStart()).join('')}`.trimStart(),
+`.trimStart(),
+  )
+  .join('')}`.trimStart(),
     })
 
-    addServerImports(endpointKeys.map(i => ({
-      name: getRawComposableName(i),
-      from: `#${moduleName}/server`,
-    })))
+    addServerImports(
+      endpointKeys.map((i) => ({
+        name: getRawComposableName(i),
+        from: `#${moduleName}/server`,
+      })),
+    )
 
     addImportsSources({
       from: resolve(nuxt.options.buildDir, `module/${moduleName}`),
-      imports: endpointKeys.flatMap(i => [
-        getRawComposableName(i),
-        getDataComposableName(i),
-      ]),
+      imports: endpointKeys.flatMap((i) => [getRawComposableName(i), getDataComposableName(i)]),
     })
 
     nuxt.options.alias[`#${moduleName}`] = resolve(nuxt.options.buildDir, `module/${moduleName}`)
@@ -225,16 +247,20 @@ export const ${getRawComposableName(i)} = (...args) => _$api('${i}', ...args)
 import { createUseFetch } from '#app/composables/fetch'
 import { _$api, createEndpointFetch } from '${resolve('runtime/composables/$api')}'
 import { _useApiData } from '${resolve('runtime/composables/useApiData')}'
-${endpointKeys.map(i => `
+${endpointKeys
+  .map((i) =>
+    `
 export const ${getRawComposableName(i)} = (...args) => _$api('${i}', ...args)
 export const ${getFetchComposableName(i)} = createUseFetch(() => ({ ...createEndpointFetch('${i}'), _functionName: '${getDataComposableName(i)}' }))
 export const ${getDataComposableName(i)} = (...args) => _useApiData(${getFetchComposableName(i)}, ...args)
-`.trimStart()).join('')}`.trimStart()
+`.trimStart(),
+  )
+  .join('')}`.trimStart()
       },
     })
 
     nuxt.options.optimization.keyedComposables.push(
-      ...endpointKeys.map(i => ({
+      ...endpointKeys.map((i) => ({
         name: getDataComposableName(i),
         argumentLength: 3,
         source: modTemplate.dst,
@@ -252,19 +278,29 @@ import type { ApiClient, OpenAPIClient, ApiClientFetchOptions, OpenAPIClientFetc
 import type { UseApiData, UseOpenAPIData, UseApiDataOptions, UseOpenAPIDataOptions } from '${relativeTo('runtime/composables/useApiData')}'
 import type { OpenAPIEndpoint, OpenAPIPathMethods } from '${relativeTo('runtime/openapi')}'
 
-${schemaEndpointIds.map(i => `
+${schemaEndpointIds
+  .map((i) =>
+    `
 import type { paths as ${pascalCase(i)}Paths, components as ${pascalCase(i)}Components } from '#${moduleName}/${i}'
-`.trimStart()).join('').trimEnd()}
+`.trimStart(),
+  )
+  .join('')
+  .trimEnd()}
 
 export type { FetchResponseData, FetchResponseError, MethodOption, ParamsOption, RequestBodyOption, OpenAPIEndpoint, OpenAPIParameters, OpenAPIPathMethods } from '${relativeTo('runtime/openapi')}'
 export type { ApiClient, OpenAPIClient, ApiClientFetchOptions, OpenAPIClientFetchOptions, UseApiData, UseOpenAPIData, UseApiDataOptions, UseOpenAPIDataOptions }
 
-${endpointKeys.map(i => `
+${endpointKeys
+  .map((i) =>
+    `
 export declare const ${getRawComposableName(i)}: ${getComposableTypes(i, typedEndpointIds).raw}
 export declare const ${getDataComposableName(i)}: ${getComposableTypes(i, typedEndpointIds).data}
-`.trimStart()).join('').trimEnd()}
+`.trimStart(),
+  )
+  .join('')
+  .trimEnd()}
 
-${schemaEndpointIds.map(i => generateTypeHelpers(i, { paths: `${pascalCase(i)}Paths`, components: `${pascalCase(i)}Components` })).join('\n\n')}
+${schemaEndpointIds.map((i) => generateTypeHelpers(i, { paths: `${pascalCase(i)}Paths`, components: `${pascalCase(i)}Components` })).join('\n\n')}
 `.trimStart()
       },
     })
@@ -278,21 +314,32 @@ ${schemaEndpointIds.map(i => generateTypeHelpers(i, { paths: `${pascalCase(i)}Pa
 // Generated by ${moduleName}
 import type { ApiClient, OpenAPIClient } from '${relativeTo('runtime/composables/$api')}'
 
-${typedEndpointIds.map(i => `
+${typedEndpointIds
+  .map((i) =>
+    `
 import type { paths as ${pascalCase(i)}Paths } from '#${moduleName}/${i}'
-`.trimStart()).join('').trimEnd()}
+`.trimStart(),
+  )
+  .join('')
+  .trimEnd()}
 
-${endpointKeys.map(i => `
+${endpointKeys
+  .map((i) =>
+    `
 export declare const ${getRawComposableName(i)}: ${getComposableTypes(i, typedEndpointIds).raw}
-`.trimStart()).join('').trimEnd()}
+`.trimStart(),
+  )
+  .join('')
+  .trimEnd()}
 `.trimStart()
       },
     })
 
-    addTypeTemplate({
-      filename: `module/${moduleName}.hooks.d.ts`,
-      getContents() {
-        return `
+    addTypeTemplate(
+      {
+        filename: `module/${moduleName}.hooks.d.ts`,
+        getContents() {
+          return `
 // Generated by ${moduleName}
 import type { HookResult } from '@nuxt/schema'
 import type { H3Event } from 'h3'
@@ -313,48 +360,57 @@ declare module 'nitropack/types' {
   }
 }
 `.trimStart()
+        },
       },
-    }, { nitro: true, nuxt: true })
+      { nitro: true, nuxt: true },
+    )
 
     const schemaTypesFilename = `module/${moduleName}.schema.d.ts` as const
     if (schemaEndpointIds.length) {
-      addTypeTemplate({
-        filename: schemaTypesFilename,
-        async getContents() {
-          return `
+      addTypeTemplate(
+        {
+          filename: schemaTypesFilename,
+          async getContents() {
+            return `
 // Generated by ${moduleName}
 ${(await loadOpenAPITypes()).declarations}
 `.trimStart()
+          },
         },
-      }, { nitro: true, nuxt: true })
+        { nitro: true, nuxt: true },
+      )
     }
 
     addTemplate({
       filename: `module/${moduleName}.config.mjs`,
-      getContents: () => `
+      getContents: () =>
+        `
 export const proxyRoute = ${JSON.stringify(proxyRoute)}
 `.trimStart(),
     })
 
     addTemplate({
       filename: `module/${moduleName}.config.d.ts`,
-      getContents: () => `
+      getContents: () =>
+        `
 export declare const proxyRoute: string
 `.trimStart(),
     })
 
     if (nuxt.options.dev) {
       const schemaFiles = Object.values(schemaEndpoints)
-        .map(({ schema }) => schema instanceof URL
-          ? schema.href
-          : schema)
-        .filter((schema): schema is string => typeof schema === 'string' && !/^https?:\/\//.test(schema))
-        .map(schema => schema.startsWith('file:')
-          ? fileURLToPath(schema)
-          : schema)
-        .map(schema => resolve(nuxt.options.rootDir, schema))
+        .map(({ schema }) => (schema instanceof URL ? schema.href : schema))
+        .filter(
+          (schema): schema is string => typeof schema === 'string' && !/^https?:\/\//.test(schema),
+        )
+        .map((schema) => (schema.startsWith('file:') ? fileURLToPath(schema) : schema))
+        .map((schema) => resolve(nuxt.options.rootDir, schema))
 
-      const schemaReaderFilenames = [typesTemplate.filename, nitroTypesTemplate.filename, schemaTypesFilename]
+      const schemaReaderFilenames = [
+        typesTemplate.filename,
+        nitroTypesTemplate.filename,
+        schemaTypesFilename,
+      ]
 
       createSchemaWatcher(schemaFiles, schemaReaderFilenames, nuxt, () => {
         openAPITypes = undefined
@@ -363,7 +419,12 @@ export declare const proxyRoute: string
   },
 })
 
-function createSchemaWatcher(schemaFiles: string[], schemaReaderFilenames: string[], nuxt: Nuxt, onChange: () => void) {
+function createSchemaWatcher(
+  schemaFiles: string[],
+  schemaReaderFilenames: string[],
+  nuxt: Nuxt,
+  onChange: () => void,
+) {
   if (!schemaFiles.length) {
     return
   }
@@ -375,7 +436,7 @@ function createSchemaWatcher(schemaFiles: string[], schemaReaderFilenames: strin
     onChange()
     // Ignore the file path since only the watched files will trigger this.
     updateTemplates({
-      filter: t => schemaReaderFilenames.includes(t.filename),
+      filter: (t) => schemaReaderFilenames.includes(t.filename),
     })
   }
 

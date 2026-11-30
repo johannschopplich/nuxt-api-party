@@ -8,10 +8,10 @@ export default defineNuxtConfig({
     endpoints: {
       publicApi: {
         url: 'https://api.example.com',
-        client: true
-      }
-    }
-  }
+        client: true,
+      },
+    },
+  },
 })
 ```
 

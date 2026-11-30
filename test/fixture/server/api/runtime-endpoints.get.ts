@@ -1,3 +1,3 @@
 import { defineEventHandler, useRuntimeConfig } from '#imports'
 
-export default defineEventHandler(event => useRuntimeConfig(event).apiParty.endpoints)
+export default defineEventHandler((event) => useRuntimeConfig(event).apiParty.endpoints)

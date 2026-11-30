@@ -28,7 +28,7 @@ The generic parameters follow `useFetch`: `ResT` types the response, `ErrorT` th
 const postId = ref(1)
 
 const { data } = await useJsonPlaceholderData('comments', {
-  query: () => ({ postId: postId.value })
+  query: () => ({ postId: postId.value }),
 })
 ```
 
@@ -46,15 +46,15 @@ A response fetched during SSR reaches the browser in the Nuxt payload, and hydra
 
 ```vue
 <script setup lang="ts">
-const { data, refresh, error, status, clear } = await useJsonPlaceholderData<{ title: string }>('posts/1')
+const { data, refresh, error, status, clear } = await useJsonPlaceholderData<{ title: string }>(
+  'posts/1',
+)
 </script>
 
 <template>
   <div>
     <h1>{{ data?.title }}</h1>
-    <button @click="refresh()">
-      Refresh
-    </button>
+    <button @click="refresh()">Refresh</button>
   </div>
 </template>
 ```
@@ -74,13 +74,13 @@ const postId = ref(1)
 const { data, status, refresh, error } = await useJsonPlaceholderData('comments', {
   lazy: true,
   default: () => [] as Comment[],
-  transform: (comments: Comment[]) => comments.filter(comment => comment.body.length > 0),
+  transform: (comments: Comment[]) => comments.filter((comment) => comment.body.length > 0),
   query: computed(() => ({
-    postId: postId.value
+    postId: postId.value,
   })),
   headers: {
-    'X-Foo': 'bar'
-  }
+    'X-Foo': 'bar',
+  },
 })
 </script>
 
@@ -89,9 +89,7 @@ const { data, status, refresh, error } = await useJsonPlaceholderData('comments'
     <p v-for="comment in data" :key="comment.id">
       {{ comment.body }}
     </p>
-    <button @click="refresh()">
-      Refresh
-    </button>
+    <button @click="refresh()">Refresh</button>
   </div>
 </template>
 ```

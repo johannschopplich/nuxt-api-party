@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
 import type { JsonPlaceholderComment } from '../types'
-import { $jsonPlaceholder, computed, navigateTo, ref, useJsonPlaceholderData, useRoute, watch } from '#imports'
+import {
+  $jsonPlaceholder,
+  computed,
+  navigateTo,
+  ref,
+  useJsonPlaceholderData,
+  useRoute,
+  watch,
+} from '#imports'
 
 const route = useRoute()
 
@@ -35,7 +43,7 @@ async function refreshComments() {
   await execute()
 }
 
-watch(error, value => console.log(value))
+watch(error, (value) => console.log(value))
 
 async function decrementPostId() {
   await navigateTo({
@@ -75,8 +83,7 @@ async function onSubmit() {
     })
 
     console.log('formResponse:', formResponse.value)
-  }
-  catch (error) {
+  } catch (error) {
     console.error(error as NuxtError)
     // Log the API response body.
     console.error('Response body:', (error as NuxtError).data)
@@ -90,30 +97,20 @@ async function onSubmit() {
     <p>Responses are <strong>not</strong> cached by default.</p>
     <blockquote>(Imagine form fields here)</blockquote>
     <p>
-      <button @click="onSubmit()">
-        Submit
-      </button>
+      <button @click="onSubmit()">Submit</button>
     </p>
     <pre v-if="formResponse">{{ JSON.stringify(formResponse, undefined, 2) }}</pre>
-    <hr>
+    <hr />
 
     <h2>useJsonPlaceholderData</h2>
     <p>The response fetched during SSR is reused on hydration.</p>
+    <p>Status: <mark>{{ status }}</mark></p>
     <p>
-      Status: <mark>{{ status }}</mark>
-    </p>
-    <p>
-      <button @click="decrementPostId()">
-        Decrement Post ID
-      </button>
+      <button @click="decrementPostId()">Decrement Post ID</button>
       Post ID: <mark>{{ route.query.postId || 1 }}</mark>
 
-      <button @click="incrementPostId()">
-        Increment Post ID
-      </button>
-      <button @click="refreshComments()">
-        Re-fetch
-      </button>
+      <button @click="incrementPostId()">Increment Post ID</button>
+      <button @click="refreshComments()">Re-fetch</button>
     </p>
     <pre>{{ data }}</pre>
   </div>

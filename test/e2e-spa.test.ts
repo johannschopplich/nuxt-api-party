@@ -13,9 +13,7 @@ describe('nuxt-api-party (SSR disabled)', async () => {
           proxiedApi: { url: '/api', client: false },
           guardedApi: {
             url: '/api',
-            allowedRoutes: [
-              { path: 'todos' },
-            ],
+            allowedRoutes: [{ path: 'todos' }],
           },
         },
       },

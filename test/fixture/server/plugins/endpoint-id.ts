@@ -6,9 +6,7 @@ export default defineNitroPlugin((nitroApp) => {
   })
 
   nitroApp.hooks.hook('api-party:response', (ctx, event, endpointId) => {
-    if (event)
-      setResponseHeader(event, 'x-nitro-endpoint-id', endpointId)
-    else
-      ctx.response._data = { endpointId }
+    if (event) setResponseHeader(event, 'x-nitro-endpoint-id', endpointId)
+    else ctx.response._data = { endpointId }
   })
 })

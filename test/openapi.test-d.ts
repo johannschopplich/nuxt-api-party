@@ -3,7 +3,11 @@
 /// <reference path="../playground/.nuxt/module/nuxt-api-party.schema.d.ts" />
 
 import type { components as PetStoreComponents } from '#nuxt-api-party/petStore'
-import type { $petStore, PetStore, PetStoreApiMethods } from '../playground/.nuxt/module/nuxt-api-party'
+import type {
+  $petStore,
+  PetStore,
+  PetStoreApiMethods,
+} from '../playground/.nuxt/module/nuxt-api-party'
 import { describe, expectTypeOf, it } from 'vitest'
 
 declare const petStore: typeof $petStore
@@ -19,16 +23,21 @@ describe('PetStore', () => {
   })
 
   it('extracts a required request body', () => {
-    expectTypeOf<PetStore<'/pet', 'post'>['request']>().toEqualTypeOf<PetStoreComponents['schemas']['Pet'] | URLSearchParams>()
+    expectTypeOf<PetStore<'/pet', 'post'>['request']>().toEqualTypeOf<
+      PetStoreComponents['schemas']['Pet'] | URLSearchParams
+    >()
   })
 
   it('widens an optional request body with undefined', () => {
-    expectTypeOf<PetStore<'/store/order', 'post'>['request']>()
-      .toEqualTypeOf<PetStoreComponents['schemas']['Order'] | URLSearchParams | undefined>()
+    expectTypeOf<PetStore<'/store/order', 'post'>['request']>().toEqualTypeOf<
+      PetStoreComponents['schemas']['Order'] | URLSearchParams | undefined
+    >()
   })
 
   it('extracts a request body sent as application/octet-stream', () => {
-    expectTypeOf<PetStore<'/pet/{petId}/uploadImage', 'post'>['request']>().toEqualTypeOf<Blob | File | undefined>()
+    expectTypeOf<PetStore<'/pet/{petId}/uploadImage', 'post'>['request']>().toEqualTypeOf<
+      Blob | File | undefined
+    >()
   })
 
   it('types the request body as undefined for an operation that declares none', () => {
@@ -36,25 +45,25 @@ describe('PetStore', () => {
   })
 
   it('extracts the body of the successful response', () => {
-    expectTypeOf<PetStore<'/pet/{petId}', 'get'>['response']>().toEqualTypeOf<PetStoreComponents['schemas']['Pet']>()
+    expectTypeOf<PetStore<'/pet/{petId}', 'get'>['response']>().toEqualTypeOf<
+      PetStoreComponents['schemas']['Pet']
+    >()
   })
 
   it('resolves the response the way a call through $petStore does', () => {
-    expectTypeOf(() => petStore('/pet/{petId}', {
-      method: 'get',
-      path: { petId: 1 },
-    }))
-      .returns
-      .resolves
-      .toEqualTypeOf<PetStore<'/pet/{petId}', 'get'>['response']>()
+    expectTypeOf(() =>
+      petStore('/pet/{petId}', {
+        method: 'get',
+        path: { petId: 1 },
+      }),
+    ).returns.resolves.toEqualTypeOf<PetStore<'/pet/{petId}', 'get'>['response']>()
 
-    expectTypeOf(() => petStore('/pet/{petId}', {
-      method: 'delete',
-      path: { petId: 1 },
-    }))
-      .returns
-      .resolves
-      .toEqualTypeOf<PetStore<'/pet/{petId}', 'delete'>['response']>()
+    expectTypeOf(() =>
+      petStore('/pet/{petId}', {
+        method: 'delete',
+        path: { petId: 1 },
+      }),
+    ).returns.resolves.toEqualTypeOf<PetStore<'/pet/{petId}', 'delete'>['response']>()
   })
 
   it('keys the responses by status code', () => {

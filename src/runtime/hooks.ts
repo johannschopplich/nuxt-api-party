@@ -24,8 +24,7 @@ function maybePush<T>(array: T[], values?: T | T[]) {
   if (values) {
     if (Array.isArray(values)) {
       array.push(...values)
-    }
-    else {
+    } else {
       array.push(values)
     }
   }

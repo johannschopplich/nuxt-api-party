@@ -1,5 +1,10 @@
 import type { EndpointConfiguration } from './module'
-import { declareModule, EMPTY_DOCUMENT_TYPES, generateDocumentTypes, loadOpenAPIDocument } from 'apiful/openapi/generate'
+import {
+  declareModule,
+  EMPTY_DOCUMENT_TYPES,
+  generateDocumentTypes,
+  loadOpenAPIDocument,
+} from 'apiful/openapi/generate'
 import { logger } from './kit'
 
 type SchemaEndpoint = EndpointConfiguration & {
@@ -28,16 +33,17 @@ export async function generateOpenAPITypes(
   const endpointTypes = await Promise.all(
     Object.entries(endpoints)
       .filter((entry): entry is [string, SchemaEndpoint] => hasSchema(entry[1]))
-      .map(async ([id, endpoint]) => ({ id, types: await generateEndpointTypes(id, endpoint, options) })),
+      .map(async ([id, endpoint]) => ({
+        id,
+        types: await generateEndpointTypes(id, endpoint, options),
+      })),
   )
 
   return {
     declarations: endpointTypes
       .map(({ id, types }) => declareModule(`#nuxt-api-party/${id}`, types ?? EMPTY_DOCUMENT_TYPES))
       .join('\n'),
-    typedEndpointIds: endpointTypes
-      .filter(({ types }) => types != null)
-      .map(({ id }) => id),
+    typedEndpointIds: endpointTypes.filter(({ types }) => types != null).map(({ id }) => id),
   }
 }
 
@@ -53,8 +59,7 @@ async function generateEndpointTypes(
   try {
     const document = await loadOpenAPIDocument(endpoint.schema, { rootDir: options.rootDir })
     return generateDocumentTypes(document)
-  }
-  catch (error) {
+  } catch (error) {
     logger.error(`Failed to generate types for ${id}`, error)
   }
 }

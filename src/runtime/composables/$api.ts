@@ -1,6 +1,12 @@
 import type { H3Event } from 'h3'
 import type { $Fetch, FetchOptions, ResponseType } from 'ofetch'
-import type { FetchResponseData, MethodOption, ParamsOption, PathItem, RequestBodyOption } from '../openapi'
+import type {
+  FetchResponseData,
+  MethodOption,
+  ParamsOption,
+  PathItem,
+  RequestBodyOption,
+} from '../openapi'
 import type { RequestMethod } from '../types'
 import { resolvePathParams } from 'apiful/openapi'
 import { getRequestIP } from 'h3'
@@ -25,36 +31,39 @@ const SHARED_HEADERS = [
 ]
 
 // #region options
-export type ApiClientFetchOptions
-  = Omit<FetchOptions, 'method'>
-    & {
-      method?: RequestMethod
-      path?: Record<string, string>
-    }
+export type ApiClientFetchOptions = Omit<FetchOptions, 'method'> & {
+  method?: RequestMethod
+  path?: Record<string, string>
+}
 
-export type ApiClient = <T = unknown>(
-  path: string,
-  opts?: ApiClientFetchOptions,
-) => Promise<T>
+export type ApiClient = <T = unknown>(path: string, opts?: ApiClientFetchOptions) => Promise<T>
 // #endregion options
 
 export type OpenAPIClientFetchOptions<
   Method,
   LowercasedMethod,
   Params,
-  Operation = 'get' extends LowercasedMethod ? ('get' extends keyof Params ? Params['get'] : never) : LowercasedMethod extends keyof Params ? Params[LowercasedMethod] : never,
-> = MethodOption<Method, Params>
-  & ParamsOption<Operation>
-  & RequestBodyOption<Operation>
-  & Omit<FetchOptions, 'query' | 'body' | 'method'>
+  Operation = 'get' extends LowercasedMethod
+    ? 'get' extends keyof Params
+      ? Params['get']
+      : never
+    : LowercasedMethod extends keyof Params
+      ? Params[LowercasedMethod]
+      : never,
+> = MethodOption<Method, Params> &
+  ParamsOption<Operation> &
+  RequestBodyOption<Operation> &
+  Omit<FetchOptions, 'query' | 'body' | 'method'>
 
 export type OpenAPIClient<Paths> = <
   ReqT extends Extract<keyof Paths, string>,
   Methods extends PathItem<Paths[ReqT]>,
   Method extends Extract<keyof Methods, string> | Uppercase<Extract<keyof Methods, string>>,
-  LowercasedMethod extends Lowercase<Method> extends keyof Methods ? Lowercase<Method> : never,
-  DefaultMethod extends 'get' extends LowercasedMethod ? 'get' : LowercasedMethod,
-  ResT = Methods[DefaultMethod] extends Record<PropertyKey, any> ? FetchResponseData<Methods[DefaultMethod]> : never,
+  LowercasedMethod extends (Lowercase<Method> extends keyof Methods ? Lowercase<Method> : never),
+  DefaultMethod extends ('get' extends LowercasedMethod ? 'get' : LowercasedMethod),
+  ResT = Methods[DefaultMethod] extends Record<PropertyKey, any>
+    ? FetchResponseData<Methods[DefaultMethod]>
+    : never,
 >(
   path: ReqT,
   options?: OpenAPIClientFetchOptions<Method, LowercasedMethod, Methods>,
@@ -71,7 +80,9 @@ export async function _$api<T = unknown>(
     // Without a server render, no request was sent before this one.
     if (nuxt.isHydrating && nuxt.payload.serverRendered) {
       hasWarnedAboutHydration = true
-      console.warn(`[nuxt-api-party] \`$${camelCase(endpointId)}\` sent a request during hydration. If the server sent it as well while rendering the page, wrap the call in \`useAsyncData\` or use \`use${pascalCase(endpointId)}Data\` to reuse the server's response.`)
+      console.warn(
+        `[nuxt-api-party] \`$${camelCase(endpointId)}\` sent a request during hydration. If the server sent it as well while rendering the page, wrap the call in \`useAsyncData\` or use \`use${pascalCase(endpointId)}Data\` to reuse the server's response.`,
+      )
     }
   }
 
@@ -93,12 +104,8 @@ export function createEndpointFetch(endpointId: string) {
   // Typed as plain ofetch: the endpoint's paths are not the app's routes that Nuxt's typed fetch checks against.
   const endpointFetch = globalThis.$fetch as $Fetch
   // During SSR, the server proxy sees the visitor's headers, cookie included, which a client endpoint must not.
-  const requestEvent = import.meta.server && !clientEndpoint
-    ? useRequestEvent()
-    : undefined
-  const sharedHeaders = requestEvent
-    ? getSharedHeaders(requestEvent)
-    : {}
+  const requestEvent = import.meta.server && !clientEndpoint ? useRequestEvent() : undefined
+  const sharedHeaders = requestEvent ? getSharedHeaders(requestEvent) : {}
 
   async function $fetch<T = unknown>(path: string, opts: ApiClientFetchOptions = {}) {
     const { path: pathParams, query, headers, ...fetchOptions } = opts
@@ -114,9 +121,13 @@ export function createEndpointFetch(endpointId: string) {
 
     // During SSR, the proxy is called in-process, where nothing derives the content type from a form or
     // `Blob` body as `fetch` does on the wire, a multipart boundary included.
-    const encodedBody = requestEvent && (fetchOptions.body instanceof FormData || fetchOptions.body instanceof URLSearchParams || fetchOptions.body instanceof Blob)
-      ? new Response(fetchOptions.body)
-      : undefined
+    const encodedBody =
+      requestEvent &&
+      (fetchOptions.body instanceof FormData ||
+        fetchOptions.body instanceof URLSearchParams ||
+        fetchOptions.body instanceof Blob)
+        ? new Response(fetchOptions.body)
+        : undefined
 
     const targetOptions = clientEndpoint
       ? {
@@ -158,8 +169,7 @@ function getSharedHeaders(event: H3Event) {
   const headers = useRequestHeaders(SHARED_HEADERS) as Record<string, string>
 
   const clientAddress = getRequestIP(event, { xForwardedFor: true })
-  if (clientAddress)
-    headers['x-forwarded-for'] = clientAddress
+  if (clientAddress) headers['x-forwarded-for'] = clientAddress
 
   return headers
 }

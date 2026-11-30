@@ -12,7 +12,7 @@ describe('nuxt-api-party', async () => {
 
   describe('$testApi', () => {
     it('returns the parsed JSON body', async () => {
-      const { json } = await fetchTestResult<{ json: { id: number, title: string }[] }>('/$testApi')
+      const { json } = await fetchTestResult<{ json: { id: number; title: string }[] }>('/$testApi')
 
       expect(json).toHaveLength(3)
       expect(json[0]).toMatchObject({ id: 1, title: 'delectus aut autem' })
@@ -47,12 +47,18 @@ describe('nuxt-api-party', async () => {
     })
 
     it('sends a FormData, a URLSearchParams and a Blob body with their content type during SSR', async () => {
-      const { multipart, urlEncoded, binary } = await fetchTestResult<Record<'multipart' | 'urlEncoded' | 'binary', { contentType?: string, body: string }>>('/form-body')
+      const { multipart, urlEncoded, binary } =
+        await fetchTestResult<
+          Record<'multipart' | 'urlEncoded' | 'binary', { contentType?: string; body: string }>
+        >('/form-body')
 
       const boundary = multipart.contentType?.match(/^multipart\/form-data; boundary=(.+)$/)?.[1]
       expect(multipart.body).toContain(`--${boundary}`)
       expect(multipart.body).toContain('name="title"')
-      expect(urlEncoded).toEqual({ contentType: 'application/x-www-form-urlencoded;charset=UTF-8', body: 'title=Hello' })
+      expect(urlEncoded).toEqual({
+        contentType: 'application/x-www-form-urlencoded;charset=UTF-8',
+        body: 'title=Hello',
+      })
       expect(binary).toEqual({ contentType: 'text/markdown', body: 'Hello' })
     })
 
@@ -63,14 +69,19 @@ describe('nuxt-api-party', async () => {
     })
 
     it('forwards headers that an onRequest interceptor and an api-party:request hook set', async () => {
-      const result = await fetchTestResult<{ interceptorHeader?: string, hookHeader?: string }>('/hook-headers')
+      const result = await fetchTestResult<{ interceptorHeader?: string; hookHeader?: string }>(
+        '/hook-headers',
+      )
 
       expect(result.interceptorHeader).toBe('interceptor')
       expect(result.hookHeader).toBe('hook')
     })
 
     it('passes the endpoint ID to the api-party:request and api-party:response hooks', async () => {
-      const result = await fetchTestResult<{ requestHookEndpointId?: string, responseHookEndpointId?: string }>('/hook-headers')
+      const result = await fetchTestResult<{
+        requestHookEndpointId?: string
+        responseHookEndpointId?: string
+      }>('/hook-headers')
 
       expect(result.requestHookEndpointId).toBe('testApi')
       expect(result.responseHookEndpointId).toBe('testApi')
@@ -80,7 +91,7 @@ describe('nuxt-api-party', async () => {
       const html = await $fetch<string>('/cookies', {
         headers: { cookie: 'session=secret' },
       })
-      const result = readTestResult<{ withCookies?: string, withoutCookies?: string }>(html)
+      const result = readTestResult<{ withCookies?: string; withoutCookies?: string }>(html)
 
       expect(result.withCookies).toBe('session=secret')
       expect(result.withoutCookies).toBeUndefined()
@@ -88,17 +99,17 @@ describe('nuxt-api-party', async () => {
 
     it('forwards the cookie while rendering a page a cross-site link opened', async () => {
       const html = await $fetch<string>('/cookies', {
-        headers: { 'cookie': 'session=secret', 'sec-fetch-site': 'cross-site' },
+        headers: { cookie: 'session=secret', 'sec-fetch-site': 'cross-site' },
       })
 
       expect(readTestResult<{ withCookies?: string }>(html).withCookies).toBe('session=secret')
     })
 
-    it('sends only the page request\'s headers that a browser call would carry as well during SSR', async () => {
+    it("sends only the page request's headers that a browser call would carry as well during SSR", async () => {
       const html = await $fetch<string>('/page-request-headers', {
         headers: {
-          'cookie': 'session=secret',
-          'authorization': 'Bearer visitor-token',
+          cookie: 'session=secret',
+          authorization: 'Bearer visitor-token',
           'user-agent': 'visitor-agent',
           'accept-language': 'de',
           'x-forwarded-host': 'shop.example',
@@ -129,7 +140,9 @@ describe('nuxt-api-party', async () => {
       const html = await $fetch<string>('/client-endpoint-request', {
         headers: { cookie: 'session=secret' },
       })
-      const result = readTestResult<{ cookie?: string, authorization?: string, traceId?: string }>(html)
+      const result = readTestResult<{ cookie?: string; authorization?: string; traceId?: string }>(
+        html,
+      )
 
       expect(result.cookie).toBeUndefined()
       expect(result.authorization).toBe('Bearer client-token')
@@ -143,14 +156,16 @@ describe('nuxt-api-party', async () => {
     })
 
     it('sends the requests of a client endpoint that sets only its URL', async () => {
-      const result = await fetchTestResult<{ requestTodoCount: number, dataTodoCount: number }>('/client-endpoint-url-only')
+      const result = await fetchTestResult<{ requestTodoCount: number; dataTodoCount: number }>(
+        '/client-endpoint-url-only',
+      )
 
       expect(result).toEqual({ requestTodoCount: 3, dataTodoCount: 3 })
     })
 
     it('sends the request from the browser straight to the endpoint URL', async () => {
       const page = await createPage('/client-endpoint-request-in-browser')
-      const request = page.waitForRequest(request => request.url().includes('/todos'))
+      const request = page.waitForRequest((request) => request.url().includes('/todos'))
 
       await page.getByTestId('request').click()
 
@@ -164,37 +179,43 @@ describe('nuxt-api-party', async () => {
       const todos = await fetchTestResult<{ isTransformed: boolean }[]>('/useTestApiData')
 
       expect(todos).toHaveLength(3)
-      expect(todos.every(todo => todo.isTransformed)).toBe(true)
+      expect(todos.every((todo) => todo.isTransformed)).toBe(true)
     })
 
     it('keeps each call site on its own transform when two request the same resource', async () => {
-      const result = await fetchTestResult<{ firstTodoCount: number, firstTwoTodosCount: number }>('/auto-key')
+      const result = await fetchTestResult<{ firstTodoCount: number; firstTwoTodosCount: number }>(
+        '/auto-key',
+      )
 
       expect(result.firstTodoCount).toBe(1)
       expect(result.firstTwoTodosCount).toBe(2)
     })
 
     it('shares one data ref between two call sites with the same key', async () => {
-      const result = await fetchTestResult<{ firstHits: number, secondHits: number }>('/shared-key')
+      const result = await fetchTestResult<{ firstHits: number; secondHits: number }>('/shared-key')
 
       expect(result.firstHits).toBeGreaterThan(0)
       expect(result.secondHits).toBe(result.firstHits)
     })
 
     it('fetches again on refresh instead of answering from the payload', async () => {
-      const result = await fetchTestResult<{ initialHits: number, refreshedHits: number }>('/refresh')
+      const result = await fetchTestResult<{ initialHits: number; refreshedHits: number }>(
+        '/refresh',
+      )
 
       expect(result.refreshedHits).toBe(result.initialHits + 1)
     })
 
     it('fetches again on execute after clear', async () => {
-      const result = await fetchTestResult<{ initialHits: number, clearedHits: number }>('/clear')
+      const result = await fetchTestResult<{ initialHits: number; clearedHits: number }>('/clear')
 
       expect(result.clearedHits).toBe(result.initialHits + 1)
     })
 
     it('fetches again on refresh after the query changed', async () => {
-      const result = await fetchTestResult<{ changedHits: number, refreshedHits: number }>('/refresh-after-key-change')
+      const result = await fetchTestResult<{ changedHits: number; refreshedHits: number }>(
+        '/refresh-after-key-change',
+      )
 
       expect(result.refreshedHits).toBeGreaterThan(result.changedHits)
     })
@@ -212,7 +233,7 @@ describe('nuxt-api-party', async () => {
 
     it('sends a GET request to the proxy from the browser', async () => {
       const page = await createPage('/refresh-in-browser')
-      const proxyRequest = page.waitForRequest(request => request.url().includes('/__api_party/'))
+      const proxyRequest = page.waitForRequest((request) => request.url().includes('/__api_party/'))
 
       await page.getByTestId('refresh').click()
 
@@ -237,8 +258,7 @@ describe('nuxt-api-party', async () => {
       const page = await createPage()
       const proxyRequestUrls: string[] = []
       page.on('request', (request) => {
-        if (request.url().includes('/__api_party/'))
-          proxyRequestUrls.push(request.url())
+        if (request.url().includes('/__api_party/')) proxyRequestUrls.push(request.url())
       })
 
       await page.goto(url('/refresh-in-browser'), { waitUntil: 'hydration' })
@@ -262,8 +282,7 @@ describe('nuxt-api-party', async () => {
       const initialHits = await page.getByTestId('hits').textContent()
       const proxyRequestUrls: string[] = []
       page.on('request', (request) => {
-        if (request.url().includes('/__api_party/'))
-          proxyRequestUrls.push(request.url())
+        if (request.url().includes('/__api_party/')) proxyRequestUrls.push(request.url())
       })
 
       await page.getByTestId('leave').click()
@@ -291,7 +310,9 @@ describe('nuxt-api-party', async () => {
       const html = await $fetch<string>('/client-endpoint-data', {
         headers: { cookie: 'session=secret' },
       })
-      const result = readTestResult<{ cookie?: string, authorization?: string, traceId?: string }>(html)
+      const result = readTestResult<{ cookie?: string; authorization?: string; traceId?: string }>(
+        html,
+      )
 
       expect(result.cookie).toBeUndefined()
       expect(result.authorization).toBe('Bearer client-token')
@@ -300,7 +321,7 @@ describe('nuxt-api-party', async () => {
 
     it('sends the request from the browser straight to the endpoint URL', async () => {
       const page = await createPage()
-      const request = page.waitForRequest(request => request.url().includes('/todos'))
+      const request = page.waitForRequest((request) => request.url().includes('/todos'))
 
       await page.goto(url('/client-endpoint-data-in-browser'))
 
@@ -311,7 +332,8 @@ describe('nuxt-api-party', async () => {
 
   describe('runtimeConfig', () => {
     it('leaves the endpoint schema out', async () => {
-      const endpoints = await $fetch<Record<string, Record<string, unknown>>>('/api/runtime-endpoints')
+      const endpoints =
+        await $fetch<Record<string, Record<string, unknown>>>('/api/runtime-endpoints')
 
       expect(endpoints.schemaApi).toHaveProperty('url')
       expect(endpoints.schemaApi).not.toHaveProperty('schema')
@@ -319,14 +341,16 @@ describe('nuxt-api-party', async () => {
     })
 
     it('publishes only the URL, token, query and headers of the client endpoints', async () => {
-      const endpoints = await $fetch<Record<string, Record<string, unknown>>>('/api/public-runtime-endpoints')
+      const endpoints = await $fetch<Record<string, Record<string, unknown>>>(
+        '/api/public-runtime-endpoints',
+      )
 
       expect(endpoints).toEqual({
         clientApi: {
           url: '/api',
           token: 'client-token',
           query: { tenant: 'a' },
-          headers: { 'x-endpoint': 'client', 'Authorization': 'Basic endpoint' },
+          headers: { 'x-endpoint': 'client', Authorization: 'Basic endpoint' },
         },
         // Nitro fills an unset runtime config value with an empty string.
         urlOnlyClientApi: {

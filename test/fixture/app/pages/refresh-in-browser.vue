@@ -6,9 +6,7 @@ const { data, refresh } = await useTestApiData<{ hits: number }>('hit-count')
 
 <template>
   <div>
-    <button data-testid="refresh" @click="refresh()">
-      Refresh
-    </button>
+    <button data-testid="refresh" @click="refresh()">Refresh</button>
     <output data-testid="hits">{{ data?.hits }}</output>
   </div>
 </template>

@@ -9,10 +9,10 @@ export default defineNuxtConfig({
   apiParty: {
     endpoints: {
       jsonPlaceholder: {
-        url: 'https://jsonplaceholder.typicode.com'
-      }
-    }
-  }
+        url: 'https://jsonplaceholder.typicode.com',
+      },
+    },
+  },
 })
 ```
 :::

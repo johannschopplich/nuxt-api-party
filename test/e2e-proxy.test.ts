@@ -3,7 +3,15 @@ import { join } from 'node:path'
 import { fetch, setup, url } from '@nuxt/test-utils/e2e'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import { ALLOWED_REQUESTS, REFUSED_REQUESTS } from './helpers/allowed-routes'
-import { ABSOLUTE_PATH_TEMPLATES, ESCAPING_PATHS, recordingEndpoints, startRecordingServer, UPSTREAM_COOKIE, UPSTREAM_GZIP_BODY, UPSTREAM_REDIRECT_LOCATION } from './helpers/recording-server'
+import {
+  ABSOLUTE_PATH_TEMPLATES,
+  ESCAPING_PATHS,
+  recordingEndpoints,
+  startRecordingServer,
+  UPSTREAM_COOKIE,
+  UPSTREAM_GZIP_BODY,
+  UPSTREAM_REDIRECT_LOCATION,
+} from './helpers/recording-server'
 
 describe('nuxt-api-party proxy', async () => {
   const backend = await startRecordingServer()
@@ -44,7 +52,7 @@ describe('nuxt-api-party proxy', async () => {
 
   it('lets the endpoint token and headers replace the incoming ones, while the incoming query wins', async () => {
     await fetch('/api/__api_party/tokenApi/articles?tenant=b', {
-      headers: { 'authorization': 'Bearer visitor-token', 'x-endpoint': 'visitor' },
+      headers: { authorization: 'Bearer visitor-token', 'x-endpoint': 'visitor' },
     })
 
     const [received] = backend.requests
@@ -60,7 +68,11 @@ describe('nuxt-api-party proxy', async () => {
   })
 
   it('drops a header that the incoming connection header names', async () => {
-    await requestStatus('/api/__api_party/backendApi/articles', { 'connection': 'x-hop', 'x-hop': '1', 'x-kept': '1' })
+    await requestStatus('/api/__api_party/backendApi/articles', {
+      connection: 'x-hop',
+      'x-hop': '1',
+      'x-kept': '1',
+    })
 
     const { headers } = backend.requests[0]!
     expect(headers['x-hop']).toBeUndefined()
@@ -68,7 +80,10 @@ describe('nuxt-api-party proxy', async () => {
   })
 
   it('withholds te and accept-encoding from the API', async () => {
-    await requestStatus('/api/__api_party/backendApi/articles', { 'te': 'trailers', 'accept-encoding': 'identity' })
+    await requestStatus('/api/__api_party/backendApi/articles', {
+      te: 'trailers',
+      'accept-encoding': 'identity',
+    })
 
     const { headers } = backend.requests[0]!
     expect(headers.te).toBeUndefined()
@@ -129,7 +144,9 @@ describe('nuxt-api-party proxy', async () => {
 
   it('stops reading a streamed response once the client is gone', async () => {
     const abortController = new AbortController()
-    const response = await fetch('/api/__api_party/backendApi/stream', { signal: abortController.signal })
+    const response = await fetch('/api/__api_party/backendApi/stream', {
+      signal: abortController.signal,
+    })
     await response.body!.getReader().read()
 
     abortController.abort()
@@ -206,24 +223,30 @@ describe('nuxt-api-party proxy', async () => {
       expect(backend.requestUrls).toEqual([upstreamUrl])
     })
 
-    it.each(ABSOLUTE_PATH_TEMPLATES)('rejects %s without contacting the host it names', async (pathTemplate) => {
-      const path = encodeURI(pathTemplate.replace('{host}', backend.host))
+    it.each(ABSOLUTE_PATH_TEMPLATES)(
+      'rejects %s without contacting the host it names',
+      async (pathTemplate) => {
+        const path = encodeURI(pathTemplate.replace('{host}', backend.host))
 
-      const response = await fetch(`/api/__api_party/testApi/${path}`)
+        const response = await fetch(`/api/__api_party/testApi/${path}`)
 
-      expect(response.status).toBe(400)
-      expect(backend.requestUrls).toEqual([])
-    })
+        expect(response.status).toBe(400)
+        expect(backend.requestUrls).toEqual([])
+      },
+    )
 
-    it.each(ABSOLUTE_PATH_TEMPLATES)('keeps a call to %s during SSR from the host it names', async (pathTemplate) => {
-      const path = pathTemplate.replace('{host}', backend.host)
+    it.each(ABSOLUTE_PATH_TEMPLATES)(
+      'keeps a call to %s during SSR from the host it names',
+      async (pathTemplate) => {
+        const path = pathTemplate.replace('{host}', backend.host)
 
-      const response = await fetch(`/path-from-query?path=${encodeURIComponent(path)}`)
+        const response = await fetch(`/path-from-query?path=${encodeURIComponent(path)}`)
 
-      // The proxy refuses the call, or the API has no such path below the endpoint URL.
-      expect(await response.text()).toMatch(/"statusCode":40[04]\}/)
-      expect(backend.requestUrls).toEqual([])
-    })
+        // The proxy refuses the call, or the API has no such path below the endpoint URL.
+        expect(await response.text()).toMatch(/"statusCode":40[04]\}/)
+        expect(backend.requestUrls).toEqual([])
+      },
+    )
 
     it.each(ESCAPING_PATHS)('rejects %s for leaving the base path', async (path) => {
       const status = await requestStatus(`/api/__api_party/backendApi/${path}`)
@@ -241,12 +264,15 @@ describe('nuxt-api-party proxy', async () => {
       expect(backend.requestUrls).toEqual([`/base/${path}`])
     })
 
-    it.each(REFUSED_REQUESTS)('refuses %s %s without contacting the backend', async (method, path) => {
-      const status = await requestStatus(`/api/__api_party/guardedApi/${path}`, {}, method)
+    it.each(REFUSED_REQUESTS)(
+      'refuses %s %s without contacting the backend',
+      async (method, path) => {
+        const status = await requestStatus(`/api/__api_party/guardedApi/${path}`, {}, method)
 
-      expect(status).toBe(403)
-      expect(backend.requestUrls).toEqual([])
-    })
+        expect(status).toBe(403)
+        expect(backend.requestUrls).toEqual([])
+      },
+    )
 
     it('rejects articles/../admin before matching allowedRoutes', async () => {
       const status = await requestStatus('/api/__api_party/guardedApi/articles/../admin')
@@ -279,6 +305,8 @@ function requestStatus(path: string, headers: Record<string, string> = {}, metho
     request(url('/'), { path, method, headers }, (response) => {
       response.resume()
       resolve(response.statusCode!)
-    }).on('error', reject).end()
+    })
+      .on('error', reject)
+      .end()
   })
 }

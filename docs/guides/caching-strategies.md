@@ -14,9 +14,7 @@ After hydration, Nuxt's default `getCachedData` sends every request again. To an
 const { data, refresh } = await useJsonPlaceholderData('posts', {
   // `refresh()`, `refreshNuxtData()` and a changed `watch` source still fetch.
   getCachedData: (key, nuxtApp, { cause }) =>
-    cause === 'initial'
-      ? nuxtApp.payload.data[key]
-      : undefined
+    cause === 'initial' ? nuxtApp.payload.data[key] : undefined,
 })
 ```
 
@@ -47,7 +45,7 @@ The `cache` option is passed to `fetch` as [`Request.cache`](https://developer.m
 
 ```ts
 const { data } = await useJsonPlaceholderData('posts', {
-  cache: 'no-cache'
+  cache: 'no-cache',
 })
 ```
 

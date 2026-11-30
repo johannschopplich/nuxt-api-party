@@ -17,16 +17,16 @@ export default defineNuxtConfig({
         allowedRoutes: [
           {
             path: '/articles/**',
-            methods: ['GET']
+            methods: ['GET'],
           },
           {
             path: '/comments/*',
-            methods: ['GET', 'POST']
-          }
-        ]
-      }
-    }
-  }
+            methods: ['GET', 'POST'],
+          },
+        ],
+      },
+    },
+  },
 })
 ```
 :::

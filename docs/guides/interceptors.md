@@ -17,7 +17,7 @@ const { data } = await useMyApiData('posts', {
 
     // Log the request
     console.log(`Making request to: ${request}`)
-  }
+  },
 })
 ```
 
@@ -34,7 +34,7 @@ const { data } = await useMyApiData('posts', {
   async onRequestError({ request, options, error }) {
     // Log network errors to monitoring service
     console.error(`Failed to send request to ${request}:`, error.message)
-  }
+  },
 })
 ```
 
@@ -52,7 +52,7 @@ const { data } = await useMyApiData('posts', {
     if (response.status === 429) {
       console.warn('Rate limit reached, consider implementing backoff strategy')
     }
-  }
+  },
 })
 ```
 
@@ -65,6 +65,6 @@ const { data } = await useMyApiData('posts', {
   async onResponseError({ request, response, options }) {
     // Log to error monitoring service
     console.error(`API Error ${response.status}:`, response._data)
-  }
+  },
 })
 ```
