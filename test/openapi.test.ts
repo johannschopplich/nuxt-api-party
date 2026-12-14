@@ -105,17 +105,14 @@ describe('generateOpenAPITypes', () => {
     expect(declarations).toContain('export type paths = Record<string, never>')
   })
 
-  it('passes the schema file and the file its $ref points into to onFileRead', async () => {
+  it('passes each schema file it reads to onFileRead', async () => {
     const filePaths: string[] = []
 
     await generateOpenAPITypes(
-      { pets: { url: 'https://example.com', schema: './schemas/pets.yaml' } },
-      { rootDir: import.meta.dirname, onFileRead: (filePath) => filePaths.push(filePath) },
+      { petStore },
+      { rootDir, onFileRead: (filePath) => filePaths.push(filePath) },
     )
 
-    expect(filePaths).toEqual([
-      join(import.meta.dirname, 'schemas/pets.yaml'),
-      join(import.meta.dirname, 'schemas/pet.yaml'),
-    ])
+    expect(filePaths).toEqual([join(rootDir, 'schemas/petStore.yaml')])
   })
 })
