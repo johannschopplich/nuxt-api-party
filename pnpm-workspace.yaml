@@ -1,4 +1,6 @@
 minimumReleaseAgeExcludePrune: true
+minimumReleaseAgeExclude:
+  - apiful@7.1.0
 trustPolicy: no-downgrade
 trustPolicyExclude:
   - vite@5.4.21
