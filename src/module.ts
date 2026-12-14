@@ -425,7 +425,7 @@ function createSchemaWatcher(
 ): FSWatcher {
   // Nuxt's own builder watcher cannot stand in here: it only covers each layer's `app` and `server` directories,
   // and a path added through `nuxt.options.watch` restarts the dev server instead of refreshing the template.
-  // A file the schemas are read from for the first time is no change, whatever the user's chokidar options say.
+  // A file the schemas are read from for the first time is no change.
   const watcher = watch([], { ...nuxt.options.watchers.chokidar, ignoreInitial: true })
   const watcherCallback = () => {
     onChange()

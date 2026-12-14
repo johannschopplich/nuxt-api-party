@@ -13,7 +13,6 @@ type SchemaEndpoint = EndpointConfiguration & {
 }
 
 export interface OpenAPITypesOptions extends LoadOpenAPIDocumentOptions {
-  /** Directory a relative schema path resolves against. */
   rootDir: string
 }
 
