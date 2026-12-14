@@ -106,7 +106,7 @@ export default defineNuxtConfig({
 :::
 
 ::: tip
-In development, changes to a local schema file regenerate the types right away. A remote schema is read once, so pick up changes there by restarting the Nuxt dev server. A schema that fails to load logs an error and leaves the endpoint untyped.
+In development, a change to a local schema file, or to a local file its `$ref`s point into, regenerates the types right away. A remote schema is read once, so pick up changes there by restarting the Nuxt dev server. A schema that fails to load logs an error and leaves the endpoint untyped.
 :::
 
 With no further configuration, the [`useFetch`-like](/api/use-fetch-like) and [`$fetch`-like](/api/dollarfetch-like) composables infer their types from the schema.

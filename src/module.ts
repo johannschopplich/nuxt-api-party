@@ -1,9 +1,9 @@
 import type { HookResult, Nuxt } from '@nuxt/schema'
 import type { OpenAPIDocumentSource } from 'apiful/openapi/generate'
+import type { FSWatcher } from 'chokidar'
 import type { QueryObject } from 'ufo'
 import type { OpenAPITypes } from './openapi'
 import type { AllowedRoute } from './runtime/types'
-import { fileURLToPath } from 'node:url'
 import {
   addImportsSources,
   addServerHandler,
@@ -187,10 +187,30 @@ export default defineNuxtModule<ModuleOptions>().with({
     )
     const schemaEndpointIds = Object.keys(schemaEndpoints)
 
-    // Loads the schemas once across templates, and again only after a watched schema file changes.
+    const typesFilename = `module/${moduleName}.d.ts`
+    const nitroTypesFilename = `module/${moduleName}.nitro.d.ts`
+    const schemaTypesFilename = `module/${moduleName}.schema.d.ts` as const
+
+    // Schema load shared across templates, reset only after a file it read changes.
     let openAPITypes: Promise<OpenAPITypes> | undefined
+    const schemaWatcher =
+      nuxt.options.dev && schemaEndpointIds.length
+        ? createSchemaWatcher(
+            [typesFilename, nitroTypesFilename, schemaTypesFilename],
+            nuxt,
+            () => {
+              openAPITypes = undefined
+            },
+          )
+        : undefined
     const loadOpenAPITypes = () =>
-      (openAPITypes ??= generateOpenAPITypes(schemaEndpoints, { rootDir: nuxt.options.rootDir }))
+      (openAPITypes ??= generateOpenAPITypes(schemaEndpoints, {
+        rootDir: nuxt.options.rootDir,
+        onFileRead: (filePath) => {
+          // chokidar reopens a closed watcher on `add`, which a load still running when Nuxt closes would do.
+          if (schemaWatcher && !schemaWatcher.closed) schemaWatcher.add(filePath)
+        },
+      }))
 
     // Nitro serves `server/api` below `apiBaseURL`, and the proxy joins it there.
     const proxyRoute = joinURL(nuxt.options.nitro.apiBaseURL || '/api', '__api_party')
@@ -267,8 +287,8 @@ export const ${getDataComposableName(i)} = (...args) => _useApiData(${getFetchCo
       })),
     )
 
-    const typesTemplate = addTemplate({
-      filename: `module/${moduleName}.d.ts`,
+    addTemplate({
+      filename: typesFilename,
       async getContents() {
         const { typedEndpointIds } = await loadOpenAPITypes()
 
@@ -305,8 +325,8 @@ ${schemaEndpointIds.map((i) => generateTypeHelpers(i, { paths: `${pascalCase(i)}
       },
     })
 
-    const nitroTypesTemplate = addTemplate({
-      filename: `module/${moduleName}.nitro.d.ts`,
+    addTemplate({
+      filename: nitroTypesFilename,
       async getContents() {
         const { typedEndpointIds } = await loadOpenAPITypes()
 
@@ -365,7 +385,6 @@ declare module 'nitropack/types' {
       { nitro: true, nuxt: true },
     )
 
-    const schemaTypesFilename = `module/${moduleName}.schema.d.ts` as const
     if (schemaEndpointIds.length) {
       addTypeTemplate(
         {
@@ -396,42 +415,18 @@ export const proxyRoute = ${JSON.stringify(proxyRoute)}
 export declare const proxyRoute: string
 `.trimStart(),
     })
-
-    if (nuxt.options.dev) {
-      const schemaFiles = Object.values(schemaEndpoints)
-        .map(({ schema }) => (schema instanceof URL ? schema.href : schema))
-        .filter(
-          (schema): schema is string => typeof schema === 'string' && !/^https?:\/\//.test(schema),
-        )
-        .map((schema) => (schema.startsWith('file:') ? fileURLToPath(schema) : schema))
-        .map((schema) => resolve(nuxt.options.rootDir, schema))
-
-      const schemaReaderFilenames = [
-        typesTemplate.filename,
-        nitroTypesTemplate.filename,
-        schemaTypesFilename,
-      ]
-
-      createSchemaWatcher(schemaFiles, schemaReaderFilenames, nuxt, () => {
-        openAPITypes = undefined
-      })
-    }
   },
 })
 
 function createSchemaWatcher(
-  schemaFiles: string[],
   schemaReaderFilenames: string[],
   nuxt: Nuxt,
   onChange: () => void,
-) {
-  if (!schemaFiles.length) {
-    return
-  }
-
+): FSWatcher {
   // Nuxt's own builder watcher cannot stand in here: it only covers each layer's `app` and `server` directories,
   // and a path added through `nuxt.options.watch` restarts the dev server instead of refreshing the template.
-  const watcher = watch(schemaFiles, nuxt.options.watchers.chokidar)
+  // A file the schemas are read from for the first time is no change, whatever the user's chokidar options say.
+  const watcher = watch([], { ...nuxt.options.watchers.chokidar, ignoreInitial: true })
   const watcherCallback = () => {
     onChange()
     // Ignore the file path since only the watched files will trigger this.
@@ -443,7 +438,10 @@ function createSchemaWatcher(
   watcher.on('change', watcherCallback)
   watcher.on('add', watcherCallback)
   watcher.on('unlink', watcherCallback)
+  watcher.on('error', (error) => logger.warn('Failed to watch the schema files', error))
 
   // Close watcher on Nuxt `close`, otherwise reloads may leave orphaned watchers and duplicate events.
   nuxt.hooks.hook('close', () => watcher.close())
+
+  return watcher
 }

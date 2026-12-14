@@ -1,3 +1,4 @@
+import type { LoadOpenAPIDocumentOptions } from 'apiful/openapi/generate'
 import type { EndpointConfiguration } from './module'
 import {
   declareModule,
@@ -11,7 +12,7 @@ type SchemaEndpoint = EndpointConfiguration & {
   schema: NonNullable<EndpointConfiguration['schema']>
 }
 
-export interface OpenAPITypesOptions {
+export interface OpenAPITypesOptions extends LoadOpenAPIDocumentOptions {
   /** Directory a relative schema path resolves against. */
   rootDir: string
 }
@@ -57,7 +58,7 @@ async function generateEndpointTypes(
   options: OpenAPITypesOptions,
 ): Promise<string | undefined> {
   try {
-    const document = await loadOpenAPIDocument(endpoint.schema, { rootDir: options.rootDir })
+    const document = await loadOpenAPIDocument(endpoint.schema, options)
     return generateDocumentTypes(document)
   } catch (error) {
     logger.error(`Failed to generate types for ${id}`, error)
